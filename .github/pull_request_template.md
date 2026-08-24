@@ -1,16 +1,16 @@
-## What changed
+## Что изменено
 
-Describe the result and why the change is needed.
+Опишите результат и причину изменения.
 
-## Verification
+## Проверка
 
-- [ ] All affected firmware targets build successfully.
-- [ ] The endpoint map is unchanged, or the model ID, fingerprint, and documentation were updated.
-- [ ] Changes and logs contain no secrets, credentials, or stable private identifiers.
-- [ ] Observed results are clearly separated from assumptions.
-- [ ] Hardware changes state voltage, current, load, and test conditions.
+- [ ] Все затронутые цели прошивки успешно собираются.
+- [ ] Карта endpoint'ов не изменилась либо обновлены model ID, fingerprint и документация.
+- [ ] Изменения и журналы не содержат секретов, учётных данных или постоянных приватных идентификаторов.
+- [ ] Наблюдённые результаты явно отделены от предположений.
+- [ ] Для аппаратных изменений указаны напряжение, ток, нагрузка и условия теста.
 
-## Hardware testing
+## Аппаратная проверка
 
-List the board revision, Zigbee coordinator, and tests actually performed. If
-no hardware test was performed, state that explicitly.
+Перечислите ревизию платы, Zigbee-координатор и фактически выполненные проверки.
+Если аппаратная проверка не выполнялась, укажите это явно.

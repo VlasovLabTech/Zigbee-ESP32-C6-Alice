@@ -1,44 +1,44 @@
-name: Zigbee compatibility result
-description: Add an observed result for a Zigbee coordinator or smart-home platform
-title: "[Compatibility]: "
+name: Результат совместимости Zigbee
+description: Добавить наблюдённый результат для Zigbee-координатора или платформы умного дома
+title: "[Совместимость]: "
 labels: [compatibility]
 body:
   - type: input
     id: hub
     attributes:
-      label: Coordinator/hub model and firmware
+      label: Модель и прошивка координатора или хаба
     validations:
       required: true
   - type: input
     id: board
     attributes:
-      label: ESP32-C6 board and revision
+      label: Плата ESP32-C6 и её ревизия
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: ZigbeeDevices version or commit
+      label: Версия Zigbee-ESP32-C6-Alice или commit
     validations:
       required: true
   - type: input
     id: endpoints
     attributes:
-      label: Discovered endpoints
-      description: State how many endpoints appeared and how the platform classified them.
+      label: Обнаруженные endpoint'ы
+      description: Укажите число появившихся endpoint'ов и их классификацию платформой.
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: Tests performed
-      description: Report discovery, On/Off, brightness, color, rejoin, restart, and power cycle separately.
+      label: Выполненные проверки
+      description: Укажите отдельно обнаружение, On/Off, яркость, цвет, rejoin, restart и отключение питания.
     validations:
       required: true
   - type: checkboxes
     id: privacy
     attributes:
-      label: Privacy check
+      label: Проверка конфиденциальности
       options:
-        - label: I removed network keys, PAN/IEEE/MAC identifiers, credentials, and personal data.
+        - label: Я удалил(а) сетевые ключи, PAN/IEEE/MAC-идентификаторы, учётные данные и персональную информацию.
           required: true

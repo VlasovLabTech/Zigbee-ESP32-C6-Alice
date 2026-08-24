@@ -1,322 +1,289 @@
-# ESP32-C6 Zigbee Multi-Channel Light Controller
+# Zigbee-контроллер для Алисы на ESP32-C6
 
-[![Firmware build](https://github.com/VlasovLabTech/ZigbeeDevices/actions/workflows/build.yml/badge.svg)](https://github.com/VlasovLabTech/ZigbeeDevices/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Target: ESP32-C6](https://img.shields.io/badge/target-ESP32--C6-blue.svg)](https://www.espressif.com/en/products/socs/esp32-c6)
-[![Status: beta](https://img.shields.io/badge/status-beta-orange.svg)](ROADMAP.md)
+[![Сборка прошивки](https://github.com/VlasovLabTech/Zigbee-ESP32-C6-Alice/actions/workflows/build.yml/badge.svg)](https://github.com/VlasovLabTech/Zigbee-ESP32-C6-Alice/actions/workflows/build.yml)
+[![Лицензия MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Статус: beta](https://img.shields.io/badge/status-beta-yellow.svg)](CHANGELOG.md)
 
-Open-source Zigbee 3.0 end-device firmware for an ESP32-C6 multi-channel light
-controller. A single ESP32-C6 exposes several standard Home Automation light
-endpoints, stores their state locally, and controls them without Wi-Fi,
-Bluetooth, MQTT, a cloud API, or a second microcontroller.
+Открытый проект Zigbee 3.0-устройств на ESP32-C6 для **Алисы**, **Яндекс
+Станции** и **умного дома Яндекса**. Первая рабочая цель — контроллер света,
+который определяется как стандартное Zigbee-устройство и управляется из
+приложения «Дом с Алисой» и голосом через умную колонку Алиса.
 
-The current repository is a firmware-first development platform. It includes a
-verified one-channel On/Off Light MVP, a configurable multi-channel firmware,
-safe serial diagnostics, repeatable build/upload scripts, and hardware design
-notes for a future low-voltage controller PCB.
+Проект не ограничивается одним светильником: в дальнейшем здесь могут появиться
+простые кнопки, датчики, реле и другие Zigbee-устройства. Это не заявка на
+большую закрытую экосистему, а небольшой набор понятных и воспроизводимых
+устройств, которые можно собрать самостоятельно.
 
 > [!IMPORTANT]
-> The diagnostic firmware does **not** drive external loads. The future power
-> stage and PCB have not been built or validated. Do not connect mains voltage,
-> relays, MOSFET power stages, or LED strips to the development board based only
-> on this repository.
+> Это предварительная версия `0.1.0-beta.2`. Прошивка и карта endpoint'ов ещё
+> могут меняться. Сейчас проект предназначен для разработки и безопасных
+> низковольтных экспериментов, а не для готового сетевого или силового изделия.
 
-## Project status
+Проект независимый и не связан с компаниями Яндекс или Espressif. «Алиса»,
+«Яндекс Станция» и «Дом с Алисой» упоминаются только для описания совместимости.
 
-| Capability | Status |
-|---|---|
-| ESP32-C6 Zigbee End Device | Verified on hardware |
-| Standard endpoint 1 On/Off Light | Discovered and controlled through a Yandex Zigbee hub |
-| Default `2 On/Off + 1 Dimmable + 1 RGB` profile | Builds and passes local serial/state tests |
-| Extended `5 On/Off + 4 Dimmable + 1 RGB` profile | Builds and passes local serial/state tests |
-| Rejoin and NVS state restore after a normal reboot | Verified on hardware |
-| Fresh hub discovery of the multi-channel profiles | Not yet verified |
-| External GPIO/PWM output backend | Not implemented |
-| Custom power PCB | Planned; no production-ready design is included |
+## Что уже работает
 
-Only observed results are marked as verified. A successful build is not treated
-as evidence of hub compatibility or electrical safety. See the
-[compatibility matrix](docs/compatibility.md) and [bring-up log](docs/bringup.md)
-for the detailed evidence.
+| Возможность | Состояние | Подтверждение |
+|---|---:|---|
+| Zigbee End Device на ESP32-C6 | ✅ | прошивка собирается и запускается на `nanoESP32-C6 V1.0/V1711` |
+| Стандартный On/Off Light, endpoint 1 | ✅ | обнаружение и On/Off проверены с Яндекс Станцией 2 |
+| Базовый профиль `2 + 1 + 1` | ⚠️ | регистрация endpoint'ов, локальные команды, reboot/rejoin и NVS проверены; новый discovery в «Доме с Алисой» ещё предстоит |
+| Расширенный профиль `5 + 4 + 1` | ⚠️ | локально проверен как экспериментальный; discovery с Алисой ещё предстоит |
+| Реальные GPIO/PWM-выходы | ❌ | пока используется безопасный диагностический backend |
+| Физическая кнопка подключения и сброса | ❌ | сейчас повторное сопряжение запускается через Serial |
+| Собственная PCB | ❌ | запланирована после проверки прошивки на готовой плате |
 
-The project is independent and is not affiliated with Espressif, Yandex, or
-any smart-home vendor.
+Полный актуальный список задач и критериев готовности находится в
+[`TASKS.md`](TASKS.md). Наблюдённые результаты собраны в
+[`docs/compatibility.md`](docs/compatibility.md).
 
-This is a `0.1.0-beta.1` pre-release. Interfaces, endpoint profiles, and setup
-steps may change before the first stable release.
+## Поддерживаемые профили
 
-## Why this project exists
+### Базовый профиль — по умолчанию
 
-Many DIY Zigbee controllers either expose only one channel, require an
-additional MCU, or depend on Wi-Fi and a local server. ZigbeeDevices explores a
-simpler architecture:
+`2 On/Off + 1 Dimmable + 1 RGB`:
 
-- one ESP32-C6 as the only programmable controller;
-- standard Zigbee Home Automation light device types;
-- multiple stable endpoints on one physical device;
-- no application-layer vendor-specific protocol;
-- local output state and flash-backed persistence;
-- a replaceable output backend so Zigbee logic is independent from the future
-  power electronics.
+| Endpoint | Тип устройства |
+|---:|---|
+| 1–2 | On/Off Light |
+| 3 | Dimmable Light |
+| 4 | Color Dimmable Light |
 
-## Supported firmware targets
+Это основной профиль для ближайших тестов с Алисой и будущей первой PCB.
 
-| Build target | Zigbee endpoints | Intended use |
-|---|---|---|
-| `smoke` | None | Verify the on-board WS2812-family RGB LED |
-| `mvp` | 1 × On/Off Light | Smallest known-working Zigbee device |
-| `universal` | 2 × On/Off, 1 × Dimmable, 1 × Color Dimmable | Default development profile |
-| `universal-large` | 5 × On/Off, 4 × Dimmable, 1 × Color Dimmable | Experimental endpoint-limit profile |
+### Минимальный MVP
 
-The default endpoint map is deliberately stable:
+Один стандартный Home Automation `On/Off Light` (`0x0100`) на endpoint 1.
+Это самый простой проверенный пример для первого подключения к Яндекс Станции 2.
 
-| Endpoint | Zigbee HA device type | Function |
-|---:|---|---|
-| 1–2 | On/Off Light (`0x0100`) | Independent switched channels |
-| 3 | Dimmable Light (`0x0101`) | On/off plus brightness |
-| 4 | Color Dimmable Light (`0x0102`) | On/off, brightness, and RGB color |
+### Расширенный экспериментальный профиль
 
-The extended preset uses endpoints 1–5 for On/Off lights, 6–9 for dimmable
-lights, and endpoint 10 for the RGB light. Each preset has its own model ID and
-state fingerprint. Changing the endpoint map requires a new model ID, a new
-fingerprint, and fresh Zigbee pairing.
+`5 On/Off + 4 Dimmable + 1 RGB` на endpoint'ах 1–10. Он полезен для проверки
+пределов интерфейса умного дома Яндекса, но пока не считается основным или
+гарантированно совместимым профилем.
 
-## Architecture
+## Как это устроено
 
 ```mermaid
 flowchart LR
-    Controller["App / voice assistant"] <-->|Zigbee 3.0| Hub["Zigbee coordinator"]
-    Hub <-->|Standard HA clusters| C6["ESP32-C6 end device"]
-    C6 --> Endpoints["Light endpoints"]
-    Endpoints --> Queue["Non-blocking command queue"]
-    Queue --> State["DeviceState"]
-    State --> Output["OutputManager"]
-    State --> NVS["StateStore / NVS"]
-    Output --> Diagnostic["Serial + on-board RGB LED"]
-    Output -. future .-> PCB["GPIO / PWM power PCB"]
+    A[Алиса / приложение<br>«Дом с Алисой»] --> B[Яндекс Станция 2<br>Zigbee-координатор]
+    B <-->|Zigbee 3.0| C[ESP32-C6<br>Zigbee End Device]
+    C --> D[Стандартные Zigbee endpoint'ы]
+    D --> E[Диагностический backend]
+    D -. следующий этап .-> F[GPIO / PWM / реле]
 ```
 
-Zigbee callbacks only enqueue compact commands. The Arduino main loop owns the
-device state, applies output changes, and saves a delayed snapshot to NVS. This
-keeps flash writes and output work out of the Zigbee stack callback, coalesces
-rapid brightness changes, and allows the physical output implementation to be
-replaced independently.
+ESP32-C6 самостоятельно работает как Zigbee End Device. Для управления не
+нужны Wi-Fi, MQTT, Raspberry Pi, внешний сервер или дополнительный
+микроконтроллер. Яндекс-специфичных кластеров и обходных решений в прошивке нет:
+обнаружение и управление строятся на стандартных Zigbee-кластерах.
 
-See [architecture](docs/architecture.md) and
-[state persistence](docs/state-persistence.md) for implementation details.
+Не любая колонка с Алисой является Zigbee-координатором. Нужна Яндекс Станция
+или отдельный хаб с поддержкой Zigbee. На данный момент фактически проверена
+только **Яндекс Станция 2**; совместимость с другими моделями пока не заявлена.
 
-## Hardware
+## Два аппаратных варианта
 
-### Tested development board
+Проект развивается сразу по двум практичным направлениям:
 
-- `nanoESP32-C6 V1.0/V1711` by MuseLab or a compatible clone;
-- `ESP32-C6-WROOM-1-N16` module with 16 MiB flash;
-- native USB Serial/JTAG and CH343 USB-UART interfaces;
-- WS2812-family on-board RGB LED on schematic signal GPIO8.
+1. **Готовая отладочная плата ESP32-C6.** Быстрый и недорогой способ повторить
+   проект без изготовления PCB. Сейчас используется `nanoESP32-C6 V1.0/V1711`
+   с модулем `ESP32-C6-WROOM-1-N16`.
+2. **Будущая собственная PCB.** Вариант для законченного устройства с
+   рассчитанным питанием, GPIO/PWM или релейными выходами, защитой, кнопками и
+   проверенной тепловой и EMC-частью.
 
-The one-channel MVP should also be portable to other ESP32-C6 boards after
-checking the board definition, flash size, USB behavior, and RGB LED pin.
+Отладочная плата не станет устаревшим вариантом после появления собственной
+PCB: обе ветки останутся полезными для разных сценариев. Подробнее — в
+[`docs/hardware.md`](docs/hardware.md).
 
-Some revision 1.0 boards reportedly have RGB LED power/component faults. A
-dark on-board LED does not by itself prove that Zigbee failed: check the serial
-callback log and use a low-voltage external LED with a suitable resistor when
-necessary.
+## Требования
 
-### Future controller PCB
+- Windows 10/11 и PowerShell 5.1 или PowerShell 7;
+- плата ESP32-C6 с доступным USB Serial/JTAG или USB-UART;
+- USB-кабель с передачей данных;
+- Яндекс Станция 2 для повторения подтверждённого Zigbee-теста;
+- интернет при первом запуске скрипта установки инструментов.
 
-The repository contains design notes for a low-voltage multi-channel PWM
-controller, but no released PCB design yet. Before hardware files can be called
-production-ready, the project still needs a complete schematic, component
-selection, ERC/DRC, current-path and connector calculations, thermal analysis,
-EMC review, fault analysis, and measurements on a physical prototype.
+Скрипты используют проект-локальные Arduino CLI и Arduino-ESP32. Системная
+установка Arduino IDE не обязательна.
 
-Read [hardware architecture](docs/hardware.md),
-[PWM controller context](docs/led-current-controller-context.md), and
-[safety requirements](docs/safety.md) before experimenting with external loads.
+## Быстрый старт
 
-## Quick start on Windows
-
-### Prerequisites
-
-- Windows PowerShell 7 or Windows PowerShell 5.1;
-- Python 3 with the `py` launcher;
-- a data-capable USB cable;
-- an ESP32-C6 development board;
-- a Zigbee coordinator that can permit new devices to join.
-
-Clone the repository and install the project-local toolchain:
+### 1. Клонирование и подготовка
 
 ```powershell
-git clone https://github.com/VlasovLabTech/ZigbeeDevices.git
-Set-Location ZigbeeDevices
+git clone https://github.com/VlasovLabTech/Zigbee-ESP32-C6-Alice.git
+Set-Location Zigbee-ESP32-C6-Alice
 .\scripts\setup.ps1
 ```
 
-The setup script installs Arduino CLI 1.5.0 under `.tools/`, Arduino-ESP32
-3.3.10 under `.arduino/`, and esptool 5.3.1 in `.venv/`. These directories are
-ignored by Git and do not modify the system-wide Arduino configuration.
+### 2. Сборка
 
-Build every published target:
+Проверка окружения и простого RGB-примера:
 
 ```powershell
 .\scripts\build.ps1 -Target smoke
+```
+
+Проверенный одноканальный Zigbee MVP:
+
+```powershell
 .\scripts\build.ps1 -Target mvp
+```
+
+Основной профиль `2 + 1 + 1`:
+
+```powershell
 .\scripts\build.ps1 -Target universal
+```
+
+Экспериментальный профиль `5 + 4 + 1`:
+
+```powershell
 .\scripts\build.ps1 -Target universal-large
 ```
 
-### Identify the board before upload
+### 3. Безопасное определение платы
 
-Never guess a COM port from an old note. Compare the live Windows device list
-before and after connecting the board, then run a read-only identification:
+Не выбирайте COM-порт по старой записи или наугад.
 
-```powershell
-.\.venv\Scripts\python.exe -m serial.tools.list_ports -v
-.\.venv\Scripts\python.exe -m esptool --port COMxx chip-id
+1. Отключите плату и запомните текущий список последовательных устройств.
+2. При первом стирании подключите плату в ROM download mode: обычно нужно
+   удерживать BOOT, кратко нажать RESET, отпустить RESET, затем BOOT.
+3. Найдите только что появившийся порт.
+4. Выполните неразрушающую идентификацию и убедитесь, что инструмент сообщает
+   именно `ESP32-C6`.
+5. Если появилось несколько новых устройств или идентификация неоднозначна —
+   остановитесь и проверьте подключение вручную.
+
+Команды определения, первого стирания и загрузки описаны в
+[`docs/build-and-test.md`](docs/build-and-test.md). Полное стирание уничтожает
+прошивку и NVS выбранной платы, поэтому оно не выполняется автоматически.
+
+### 4. Подключение к Алисе
+
+1. Соберите и загрузите `mvp` или основной `universal`-профиль.
+2. Откройте Serial Monitor на скорости `115200`.
+3. В приложении «Дом с Алисой» начните добавление Zigbee-устройства для
+   Яндекс Станции 2.
+4. При отсутствии сохранённой Zigbee-сети `Zigbee.begin()` автоматически
+   запускает поиск и присоединение к открытой сети.
+5. Дождитесь сообщения `Joined network successfully` или соответствующего
+   статуса универсальной прошивки.
+
+Если сеть уже сохранена, устройство сначала пытается вернуться в неё. Для
+перевода MVP в режим нового сопряжения отправьте в Serial Monitor:
+
+```text
+factory-reset
 ```
 
-Continue only when esptool explicitly reports `ESP32-C6`. The upload helper
-performs the same check and refuses to flash any other chip:
+Для универсальной прошивки используется команда:
 
-```powershell
-.\scripts\upload.ps1 -Target universal -Port COMxx
-.\scripts\monitor.ps1 -Port COMxx
+```text
+zigbee-reset
 ```
 
-The serial monitor runs at 115200 baud with DTR and RTS disabled. On native USB
-Serial/JTAG, asserting both lines can leave the ESP32-C6 in ROM download mode.
+Она очищает только состояние Zigbee-сети и перезагружает устройство.
+Пользовательское состояние каналов хранится отдельно. Команда `factory-reset`
+универсальной прошивки сбрасывает и Zigbee-сеть, и пользовательское состояние.
 
-For manual Arduino CLI commands on Linux or macOS, use the pinned versions and
-FQBN shown in [the CI workflow](.github/workflows/build.yml). Cross-platform
-helper scripts are planned but are not included yet.
+> [!WARNING]
+> Физическая кнопка commissioning/factory reset пока не реализована. До её
+> появления для повторного сопряжения нужен локальный Serial-доступ. Это
+> известное ограничение beta-версии, а не готовый пользовательский сценарий.
 
-## Configuration
+## Настройка универсальной прошивки
 
-Ordinary firmware configuration is intentionally limited to
-[`UserConfig.h`](firmware/universal_zigbee_device/UserConfig.h):
+Публичные настройки находятся в
+[`firmware/universal_zigbee_device/UserConfig.h`](firmware/universal_zigbee_device/UserConfig.h).
+По умолчанию выбран профиль `2 + 1 + 1` и безопасный диагностический backend.
 
-```cpp
-#define ZD_PROFILE ZD_PROFILE_2_ONOFF_1_DIMMABLE_1_RGB
-#define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_DIAGNOSTIC
-#define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST
-```
-
-- `ZD_PROFILE` selects the stable endpoint preset.
-- `ZD_OUTPUT_BACKEND` selects the physical output implementation. Only the
-  safe diagnostic backend is currently released.
-- `ZD_RESTORE_LIGHTS` chooses whether a normal restart restores the last light
-  state or forces all channels off.
-
-No network keys, MAC addresses, Wi-Fi credentials, or cloud credentials belong
-in this file. See the complete [configuration guide](docs/configuration.md).
-
-## Commissioning, pairing, and local diagnostics
-
-On every boot, the firmware calls `Zigbee.begin()`:
-
-- with no saved Zigbee network, the Espressif stack starts network steering and
-  the device searches for a coordinator that currently permits joining;
-- with valid saved network state, the device attempts to rejoin that network
-  and does not present itself as a new device to another coordinator;
-- the `zigbee-reset` serial command clears only Zigbee membership and restarts
-  commissioning;
-- the `factory-reset` serial command clears Zigbee membership and, in the
-  universal firmware, the saved application state.
-
-There is currently no physical pairing/reset button workflow. A user-friendly
-hold-button action is planned for the custom PCB; assigning the development
-board's BOOT pin without board-specific validation would be unsafe. For this
-beta, re-pairing requires a serial connection.
-
-The standard On/Off MVP has been found by one tested Yandex Zigbee hub. Other
-Yandex hub/Station models are expected to use the same permit-join flow, but
-universal compatibility has not yet been demonstrated and is intentionally not
-claimed.
-
-1. Build and upload `mvp` for the smallest first test, or `universal` for the
-   default multi-channel profile.
-2. Open the serial monitor and wait for Zigbee commissioning/network-steering
-   messages.
-3. Enable permit-join on the Zigbee coordinator.
-4. Verify discovery and each endpoint separately.
-5. Reboot and power-cycle the board, then verify rejoin and state restoration.
-
-The universal firmware also provides local serial commands:
+Основные Serial-команды:
 
 ```text
 help
 status
-set onoff 1 on
-set dim 1 on 128
-set rgb on 255 40 0 180
+set <channel> <on|off>
+set <channel> level <0..255>
+set <channel> color <r> <g> <b>
+all-off
 save-now
 reboot
-all-off
-state-reset
 zigbee-reset
 factory-reset
 ```
 
-`state-reset` clears only saved output state. `zigbee-reset` clears only Zigbee
-network membership. `factory-reset` clears both. Do not post full flash/NVS
-dumps or logs containing Zigbee network identifiers in a public issue.
+Точный список и примеры приведены в
+[`docs/build-and-test.md`](docs/build-and-test.md). Команда `status` намеренно
+не выводит сетевые ключи, адреса и другие приватные данные.
 
-## Repository layout
+## Сохранение состояния и безопасность
+
+- выходы переходят в безопасное состояние до чтения NVS;
+- Zigbee callback не пишет flash и не выполняет медленные операции;
+- изменения состояния объединяются и сохраняются с задержкой;
+- неизменившиеся snapshot'ы повторно не записываются;
+- карта endpoint'ов защищена версией, fingerprint и CRC32;
+- сброс Zigbee-сети отделён от сброса пользовательского состояния;
+- Wi-Fi и MQTT не инициализируются.
+
+Встроенный адресный RGB-светодиод `nanoESP32-C6` подключён к GPIO8, однако для
+платы V1.0 встречаются сообщения о проблемах его питания или компонентов.
+Отсутствие свечения само по себе не доказывает отказ Zigbee: проверяйте Serial
+callback и при необходимости используйте внешний светодиод с резистором.
+
+Не подключайте реле, MOSFET, ленты 12 В или сетевое напряжение к текущему
+диагностическому примеру без отдельной проверенной схемы и расчётов.
+
+## Структура репозитория
 
 ```text
 firmware/
-  led_smoke_test/             On-board RGB LED test
-  zigbee_on_off_light/        Verified one-endpoint MVP
-  universal_zigbee_device/    Configurable multi-endpoint firmware
-scripts/                      Setup, build, upload, and monitor helpers
-docs/                         Architecture, testing, hardware, and safety notes
-.github/                      CI and contribution templates
+  led_smoke_test/             проверка встроенного RGB-светодиода
+  zigbee_on_off_light/        минимальный подтверждённый On/Off MVP
+  universal_zigbee_device/    основной и расширенный профили
+docs/
+  build-and-test.md           сборка, загрузка и проверка
+  compatibility.md            только наблюдённые результаты
+  hardware.md                 отладочная плата и будущая PCB
+  troubleshooting.md          диагностика типовых проблем
+scripts/
+  setup.ps1                   локальная установка инструментов
+  build.ps1                   воспроизводимая сборка целей
+TASKS.md                       живой план и критерии готовности
+ROADMAP.md                     направления развития
 ```
 
-Generated binaries, downloaded tools, temporary research material, private
-work notes, and local hardware identifiers are intentionally excluded by
-`.gitignore`.
+Локальные настройки, журналы, дампы и рабочие материалы следует хранить в
+`.local/` или `output/`. Эти каталоги исключены через `.gitignore` и не попадут
+в GitHub. Никогда не добавляйте в репозиторий Zigbee network key, PAN ID,
+IEEE/MAC-адреса, учётные данные, полный flash/NVS dump или персональные логи.
 
-Machine-specific tool paths may be overridden in `.local/settings.ps1` using
-the variables defined by [`scripts/paths.ps1`](scripts/paths.ps1). The entire
-`.local/` directory is ignored so personal paths and private work notes cannot
-be committed accidentally.
+## Документация
 
-## Documentation
+- [Сборка и тестирование](docs/build-and-test.md)
+- [Совместимость](docs/compatibility.md)
+- [Аппаратная архитектура](docs/hardware.md)
+- [Архитектура прошивки](docs/architecture.md)
+- [Требования к надёжности прошивки](docs/firmware-requirements.md)
+- [Диагностика проблем](docs/troubleshooting.md)
+- [Живой список задач](TASKS.md)
+- [План развития](ROADMAP.md)
+- [Журнал изменений](CHANGELOG.md)
 
-- [Build, upload, and testing](docs/build-and-test.md)
-- [Architecture](docs/architecture.md)
-- [Configuration](docs/configuration.md)
-- [State persistence](docs/state-persistence.md)
-- [Firmware requirements](docs/firmware-requirements.md)
-- [Observed hardware bring-up](docs/bringup.md)
-- [Compatibility matrix](docs/compatibility.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Hardware architecture](docs/hardware.md)
-- [Safety](docs/safety.md)
-- [Roadmap](ROADMAP.md)
+## Участие в проекте
 
-Some detailed engineering notes are currently written in Russian. The README,
-contribution flow, security policy, and source-code comments are available in
-English; documentation translation is tracked as follow-up work.
+Сообщения о воспроизводимых ошибках, результаты совместимости с другими
+Яндекс Станциями и Zigbee-хабами, исправления документации и проверенные
+аппаратные предложения приветствуются. Перед публикацией удалите из журналов
+все сетевые и персональные идентификаторы. Правила описаны в
+[`CONTRIBUTING.md`](CONTRIBUTING.md), а конфиденциальные уязвимости следует
+сообщать по инструкции из [`SECURITY.md`](SECURITY.md).
 
-## Contributing
+## Лицензия
 
-Bug reports, hub compatibility results, documentation improvements, and tested
-hardware contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md)
-before opening an issue or pull request. Reports must separate observed results
-from assumptions and must not contain credentials, network keys, stable device
-identifiers, or private logs.
-
-## Security
-
-Do not use a public issue for a vulnerability that could unexpectedly energize
-a load, corrupt stored state, or expose Zigbee network data. Follow the private
-reporting process in [SECURITY.md](SECURITY.md).
-
-## License
-
-The original source code and documentation in this repository are released
-under the [MIT License](LICENSE). External tools and libraries are not bundled
-with the repository and retain their own licenses. A dedicated hardware license
-may be added when PCB design files are first published.
+Прошивка и документация распространяются по лицензии [MIT](LICENSE).
+Лицензия будущих исходников PCB будет отдельно зафиксирована до их публикации.

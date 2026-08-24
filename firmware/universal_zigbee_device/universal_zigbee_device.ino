@@ -529,7 +529,7 @@ void setup() {
   serialCommand.reserve(zd::kSerialCommandMaxLength + 1);
 
   Serial.println();
-  Serial.printf("[boot] ZigbeeDevices universal controller %s\n", zd::kFirmwareVersion);
+  Serial.printf("[boot] VlasovLabTech universal Zigbee controller %s\n", zd::kFirmwareVersion);
   Serial.printf("[boot] Reset reason=%u\n", static_cast<unsigned>(esp_reset_reason()));
   Serial.printf("[boot] Serial RX buffer=%u bytes\n",
                 static_cast<unsigned>(serialRxBuffer));

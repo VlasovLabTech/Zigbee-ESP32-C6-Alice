@@ -1,28 +1,28 @@
-name: Firmware bug
-description: Report a reproducible problem without publishing secrets or private identifiers
-title: "[Bug]: "
+name: Ошибка прошивки
+description: Сообщить о воспроизводимой проблеме без публикации секретов и приватных идентификаторов
+title: "[Ошибка]: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Do not attach flash/NVS dumps, network keys, IEEE/MAC addresses, credentials, personal data, or unrelated logs.
+      value: Не прикладывайте flash/NVS-дампы, сетевые ключи, IEEE/MAC-адреса, учётные данные, персональную информацию или посторонние журналы.
   - type: input
     id: board
     attributes:
-      label: Board and revision
+      label: Плата и ревизия
       placeholder: nanoESP32-C6 V1.0/V1711
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Firmware version or commit
+      label: Версия прошивки или commit
     validations:
       required: true
   - type: dropdown
     id: profile
     attributes:
-      label: Firmware profile
+      label: Профиль прошивки
       options:
         - On/Off Light MVP
         - 2 On/Off + 1 Dimmable + 1 RGB
@@ -32,25 +32,25 @@ body:
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: Шаги для воспроизведения
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
+      label: Ожидаемое поведение
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Observed behavior and sanitized log
+      label: Наблюдаемое поведение и обезличенный журнал
     validations:
       required: true
   - type: checkboxes
     id: privacy
     attributes:
-      label: Privacy check
+      label: Проверка конфиденциальности
       options:
-        - label: I removed credentials, network identifiers, device identifiers, and personal data.
+        - label: Я удалил(а) учётные данные, сетевые идентификаторы, идентификаторы устройств и персональную информацию.
           required: true

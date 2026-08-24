@@ -60,13 +60,13 @@ void setup() {
   delay(1500);
 
   Serial.println();
-  Serial.println("[boot] ZigbeeDevices nanoESP32-C6 On/Off Light");
+  Serial.println("[boot] VlasovLabTech ESP32-C6 Zigbee device for Alice");
   Serial.printf("[boot] Endpoint: %u, HA device: On/Off Light (0x0100)\n", kEndpoint);
   Serial.println("[boot] Role: Zigbee End Device; Wi-Fi and MQTT are not initialized");
 
   setIndicator(false);
 
-  if (!light.setManufacturerAndModel("ZigbeeDevices", "NanoC6-OnOff-Light")) {
+  if (!light.setManufacturerAndModel("VlasovLabTech", "NanoC6-OnOff-Light")) {
     Serial.println("[zigbee] WARNING: manufacturer/model attributes were not set");
   }
   light.onLightChange(setIndicator);

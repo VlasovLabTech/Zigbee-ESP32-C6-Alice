@@ -1,4 +1,4 @@
-name: Firmware build
+name: Сборка прошивки
 
 on:
   push:
@@ -37,22 +37,22 @@ jobs:
             extra_flags: -DZD_PROFILE=2
 
     steps:
-      - name: Check out sources
+      - name: Получение исходников
         uses: actions/checkout@v7
 
-      - name: Install Arduino CLI
+      - name: Установка Arduino CLI
         uses: arduino/setup-arduino-cli@v2.0.0
         with:
           version: 1.5.0
 
-      - name: Install Arduino-ESP32
+      - name: Установка Arduino-ESP32
         run: |
           arduino-cli config init
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@3.3.10
 
-      - name: Build ${{ matrix.name }}
+      - name: Сборка ${{ matrix.name }}
         shell: bash
         run: |
           extra=()

@@ -27,8 +27,8 @@
 
 namespace zd {
 
-constexpr char kManufacturer[] = "ZigbeeDevices";
-constexpr char kFirmwareVersion[] = "0.1.0-beta.1";
+constexpr char kManufacturer[] = "VlasovLabTech";
+constexpr char kFirmwareVersion[] = "0.1.0-beta.2";
 
 #if ZD_PROFILE == ZD_PROFILE_2_ONOFF_1_DIMMABLE_1_RGB
 constexpr char kProfileName[] = "2 On/Off + 1 Dimmable + 1 RGB";

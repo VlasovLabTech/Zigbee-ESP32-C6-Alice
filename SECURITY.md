@@ -1,33 +1,35 @@
-# Security policy
+# Политика безопасности
 
-## Supported versions
+## Поддерживаемые версии
 
-ZigbeeDevices is currently a beta project. Only the latest commit on `main` and
-the most recent beta release are considered for security fixes. No released
-hardware design is currently supported.
+`Zigbee-ESP32-C6-Alice` пока является beta-проектом. Исправления безопасности
+рассматриваются только для последнего commit в `main` и самой свежей beta-версии.
+Опубликованной и поддерживаемой аппаратной конструкции пока нет.
 
-## Reporting a vulnerability privately
+## Приватное сообщение об уязвимости
 
-Use **Security → Advisories → Report a vulnerability** in this GitHub
-repository. Please do not open a public issue for a problem that could:
+Используйте **Security → Advisories → Report a vulnerability** в этом
+репозитории GitHub. Не создавайте публичный issue, если проблема может:
 
-- energize an output without an intentional command;
-- leave an output active after a reset or corrupted state restore;
-- expose Zigbee network data, credentials, or stable private identifiers;
-- enable unsafe flashing of an unverified device or serial port.
+- активировать выход без намеренной команды;
+- оставить выход активным после сброса или восстановления повреждённого
+  состояния;
+- раскрыть данные Zigbee-сети, учётные данные или постоянные приватные
+  идентификаторы;
+- привести к опасной прошивке непроверенного устройства или COM-порта.
 
-Include the smallest reproducible description, affected commit/version,
-hardware and coordinator models, expected behavior, observed behavior, and a
-sanitized log. Do not send network keys, full flash/NVS dumps, credentials, or
-personal data.
+Приложите минимальное воспроизводимое описание, затронутую версию или commit,
+модели платы и координатора, ожидаемое и наблюдаемое поведение, а также
+обезличенный журнал. Не отправляйте сетевые ключи, полные flash/NVS-дампы,
+учётные данные или персональную информацию.
 
-Please allow up to seven days for an initial response. The project will attempt
-to coordinate disclosure after a fix or mitigation is available.
+Первичный ответ может занять до семи дней. Проект постарается согласовать
+публикацию информации после появления исправления или способа снижения риска.
 
-## Safety scope
+## Границы безопасности
 
-The current repository validates firmware and low-voltage development-board
-behavior only. It does not certify a relay, MOSFET stage, LED-strip controller,
-or mains-powered product. Electrical safety findings are welcome, but published
-source files are not a substitute for engineering review, testing, or product
-certification.
+Текущий репозиторий проверяет только прошивку и низковольтное поведение
+отладочной платы. Он не сертифицирует реле, MOSFET-каскад, контроллер LED-ленты
+или устройство с сетевым питанием. Сообщения об электрической безопасности
+приветствуются, но опубликованные исходники не заменяют инженерное ревью,
+испытания и сертификацию изделия.

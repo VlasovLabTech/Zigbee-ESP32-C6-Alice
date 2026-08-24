@@ -1,24 +1,25 @@
-# Contributing to ZigbeeDevices
+# Участие в проекте
 
-Thank you for helping improve the firmware, documentation, compatibility data,
-or future hardware. This project is still in beta, so precise evidence is more
-valuable than broad compatibility claims.
+Спасибо за помощь с прошивкой, документацией, проверкой совместимости и будущим
+железом. Проект пока находится в beta-стадии, поэтому точные наблюдения важнее
+широких заявлений о совместимости.
 
-## Before opening an issue
+## Перед созданием issue
 
-1. Search existing issues and the [troubleshooting guide](docs/troubleshooting.md).
-2. Record the firmware version or commit, exact board model/revision, Zigbee
-   coordinator model, and the profile you tested.
-3. Separate what you directly observed from what you inferred.
-4. Remove Zigbee network keys, PAN IDs, IEEE/MAC addresses, serial-port names,
-   credentials, personal data, and unrelated log content.
+1. Проверьте существующие issues и [руководство по диагностике](docs/troubleshooting.md).
+2. Укажите версию прошивки или commit, точную модель и ревизию платы, модель
+   Zigbee-координатора и проверенный профиль.
+3. Отделите непосредственно наблюдённые результаты от предположений.
+4. Удалите Zigbee network key, PAN ID, IEEE/MAC-адреса, имена COM-портов,
+   учётные данные, персональную информацию и посторонние строки журнала.
 
-Never upload a full flash/NVS dump. Report a possible security or unsafe-output
-issue through the private process described in [SECURITY.md](SECURITY.md).
+Никогда не загружайте полный дамп flash/NVS. Возможную уязвимость или опасное
+поведение выходов сообщайте приватно по инструкции из
+[`SECURITY.md`](SECURITY.md).
 
-## Firmware changes
+## Изменения прошивки
 
-Build all affected targets before submitting a pull request:
+Перед pull request соберите все затронутые цели:
 
 ```powershell
 .\scripts\setup.ps1
@@ -28,36 +29,37 @@ Build all affected targets before submitting a pull request:
 .\scripts\build.ps1 -Target universal-large
 ```
 
-If a change modifies the number or type of endpoints, it must also update:
+Если изменение затрагивает число или тип endpoint'ов, необходимо обновить:
 
-- the Zigbee model ID;
-- the configuration fingerprint used for NVS validation;
-- the endpoint tables and compatibility documentation;
-- the pairing/migration instructions.
+- Zigbee model ID;
+- fingerprint конфигурации для проверки NVS;
+- таблицы endpoint'ов и документацию совместимости;
+- инструкции по сопряжению и миграции.
 
-Zigbee callbacks must remain non-blocking. Do not write flash or perform slow
-output operations directly in a callback.
+Zigbee callback должен оставаться неблокирующим. Не записывайте flash и не
+выполняйте медленные операции с выходами непосредственно в callback.
 
-## Compatibility reports
+## Отчёты о совместимости
 
-Use the compatibility issue template and report discovery, On/Off, brightness,
-color, rejoin, restart, and physical power-cycle results separately. A device
-appearing in an app is not proof that every endpoint works.
+Используйте шаблон совместимости и указывайте отдельно discovery, On/Off,
+яркость, цвет, rejoin, программный restart и физический power-cycle. Появление
+устройства в приложении не доказывает работу каждого endpoint'а.
 
-## Hardware contributions
+## Аппаратные предложения
 
-State the voltage, current, load type, board revision, test equipment, and test
-conditions. A proposed schematic is not a validated power design. Do not claim
-mains or high-current safety without the corresponding calculations, layout
-review, protection analysis, and physical measurements.
+Укажите напряжение, ток, тип нагрузки, ревизию платы, измерительное оборудование
+и условия теста. Предложенная схема ещё не является проверенным силовым
+устройством. Не заявляйте безопасность для сетевого напряжения или больших токов
+без расчётов, ревью разводки, анализа защиты и физических измерений.
 
 ## Pull requests
 
-- Keep changes focused and explain why they are needed.
-- Update documentation when behavior changes.
-- Include build results and clearly identify any hardware tests not performed.
-- Do not commit generated binaries, downloaded tools, private work notes, or
-  local machine/device identifiers.
+- Делайте изменение сфокусированным и объясняйте его цель.
+- Обновляйте документацию при изменении поведения.
+- Прикладывайте результаты сборки и явно перечисляйте не выполненные аппаратные
+  тесты.
+- Не добавляйте сборочные файлы, загруженные инструменты, приватные рабочие
+  заметки или локальные идентификаторы компьютера и устройств.
 
-By contributing, you agree that your contribution may be distributed under the
-repository's MIT License.
+Отправляя изменение, вы соглашаетесь на его распространение по лицензии MIT
+этого репозитория.

@@ -1,0 +1,66 @@
+name: Firmware build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  arduino:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: smoke
+            sketch: firmware/led_smoke_test
+            partition: default
+            zigbee_mode: default
+            extra_flags: ""
+          - name: mvp
+            sketch: firmware/zigbee_on_off_light
+            partition: zigbee
+            zigbee_mode: ed
+            extra_flags: ""
+          - name: universal-default
+            sketch: firmware/universal_zigbee_device
+            partition: zigbee
+            zigbee_mode: ed
+            extra_flags: ""
+          - name: universal-large
+            sketch: firmware/universal_zigbee_device
+            partition: zigbee
+            zigbee_mode: ed
+            extra_flags: -DZD_PROFILE=2
+
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v7
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2.0.0
+        with:
+          version: 1.5.0
+
+      - name: Install Arduino-ESP32
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.10
+
+      - name: Build ${{ matrix.name }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ -n "${{ matrix.extra_flags }}" ]]; then
+            extra+=(--build-property "compiler.cpp.extra_flags=${{ matrix.extra_flags }}")
+          fi
+          arduino-cli compile \
+            --warnings all \
+            --fqbn "esp32:esp32:esp32c6:CDCOnBoot=cdc,CPUFreq=160,FlashFreq=80,FlashMode=qio,FlashSize=16M,PartitionScheme=${{ matrix.partition }},DebugLevel=info,EraseFlash=none,ZigbeeMode=${{ matrix.zigbee_mode }}" \
+            "${extra[@]}" \
+            "${{ matrix.sketch }}"

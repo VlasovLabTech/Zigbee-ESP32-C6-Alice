@@ -1,0 +1,56 @@
+name: Firmware bug
+description: Report a reproducible problem without publishing secrets or private identifiers
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not attach flash/NVS dumps, network keys, IEEE/MAC addresses, credentials, personal data, or unrelated logs.
+  - type: input
+    id: board
+    attributes:
+      label: Board and revision
+      placeholder: nanoESP32-C6 V1.0/V1711
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Firmware profile
+      options:
+        - On/Off Light MVP
+        - 2 On/Off + 1 Dimmable + 1 RGB
+        - 5 On/Off + 4 Dimmable + 1 RGB
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Observed behavior and sanitized log
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed credentials, network identifiers, device identifiers, and personal data.
+          required: true

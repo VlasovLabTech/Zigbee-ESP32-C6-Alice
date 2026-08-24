@@ -27,8 +27,8 @@
 
 - `smoke` — локальная проверка встроенного RGB-светодиода;
 - `mvp` — подтверждённый endpoint 1 `On/Off Light`;
-- `universal` — профиль по умолчанию 2 On/Off + 1 Dimmable + 1 RGB;
-- `universal-large` — расширенный профиль 5 On/Off + 4 Dimmable + 1 RGB.
+- `universal` — профиль по умолчанию 2 On/Off + 2 Dimmable + 1 Addressable RGB;
+- `universal-large` — расширенный профиль 5 On/Off + 4 Dimmable + 1 Addressable RGB.
 
 ## Прошивка
 
@@ -65,19 +65,25 @@ reboot
 state-reset
 zigbee-reset
 factory-reset
+key 1
 ```
 
 - `state-reset` удаляет только сохранённые состояния выходов;
 - `reboot` сохраняет изменившееся состояние и выполняет чистую перезагрузку;
 - `zigbee-reset` удаляет только привязку к Zigbee-сети;
 - `factory-reset` удаляет оба вида данных.
+- `key 1`…`key 5` имитирует короткое нажатие соответствующей локальной клавиши.
 
 Примеры локальной проверки без приложения:
 
 ```text
 set onoff 1 on
 set dim 1 on 128
+set dim 2 on 192
 set rgb on 255 40 0 180
+key 1
+key 3
+key 5
 save-now
 status
 reboot
@@ -91,23 +97,25 @@ all-off
 
 1. Соберите `universal` без ошибок.
 2. Прошейте только положительно идентифицированную ESP32-C6.
-3. Откройте Serial и убедитесь, что зарегистрированы endpoint'ы 1–4.
+3. Откройте Serial и убедитесь, что зарегистрированы endpoint'ы 1–5.
 4. Запустите добавление Zigbee-устройства на хабе Яндекса.
 5. Запишите, сколько отдельных устройств/каналов обнаружено и какими типами.
 6. Проверьте On/Off endpoint'ов 1–2.
-7. Проверьте On/Off и яркость endpoint 3.
-8. Проверьте On/Off, яркость и цвет endpoint 4.
-9. Подождите появления строки `Snapshot saved`, выполните обычный RESET и
+7. Проверьте On/Off и яркость endpoint'ов 3–4.
+8. Проверьте On/Off, яркость и цвет адресной RGB-ленты на endpoint 5.
+9. Командами `key 1`…`key 5` проверьте логику коротких локальных нажатий.
+10. Подождите появления строки `Snapshot saved`, выполните обычный RESET и
    проверьте восстановление.
-10. Отключите питание, включите снова и проверьте rejoin без нового pairing.
-11. Выполните отдельно `state-reset`, `zigbee-reset` и `factory-reset`.
+11. Отключите питание, включите снова и проверьте rejoin без нового pairing.
+12. Выполните отдельно `state-reset`, `zigbee-reset` и `factory-reset`.
 
 На текущем диагностическом backend команды не включают внешние GPIO. Serial
 показывает все каналы, встроенный RGB LED отображает последний обработанный
 канал. Это ещё не тест силовой части.
 
 Для расширенного варианта повторите тот же порядок с target
-`universal-large`: его карта — endpoint'ы 1–5 On/Off, 6–9 Dimmable и 10 RGB.
+`universal-large`: его карта — endpoint'ы 1–5 On/Off, 6–9 Dimmable и 10
+Addressable RGB.
 
 ## Порядок проверки исходного MVP
 

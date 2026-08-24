@@ -57,12 +57,13 @@ bool saveRequested = false;
 bool statusRequested = false;
 bool rebootRequested = false;
 
-#if ZD_PROFILE == ZD_PROFILE_2_ONOFF_1_DIMMABLE_1_RGB
+#if ZD_PROFILE == ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
 ZigbeeLight onOffLights[zd::kOnOffCount] = {
     ZigbeeLight(zd::kOnOffEndpointFirst),
     ZigbeeLight(zd::kOnOffEndpointFirst + 1)};
 ZigbeeDimmableLight dimmableLights[zd::kDimmableCount] = {
-    ZigbeeDimmableLight(zd::kDimmableEndpointFirst)};
+    ZigbeeDimmableLight(zd::kDimmableEndpointFirst),
+    ZigbeeDimmableLight(zd::kDimmableEndpointFirst + 1)};
 #else
 ZigbeeLight onOffLights[zd::kOnOffCount] = {
     ZigbeeLight(zd::kOnOffEndpointFirst),
@@ -103,15 +104,15 @@ void enqueueIdentify(CommandType type, uint8_t index, uint16_t seconds) {
 
 void onOff0(bool state) { enqueueOnOff(0, state); }
 void onOff1(bool state) { enqueueOnOff(1, state); }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_RGB
+#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
 void onOff2(bool state) { enqueueOnOff(2, state); }
 void onOff3(bool state) { enqueueOnOff(3, state); }
 void onOff4(bool state) { enqueueOnOff(4, state); }
 #endif
 
 void dimmable0(bool state, uint8_t level) { enqueueDimmable(0, state, level); }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_RGB
 void dimmable1(bool state, uint8_t level) { enqueueDimmable(1, state, level); }
+#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
 void dimmable2(bool state, uint8_t level) { enqueueDimmable(2, state, level); }
 void dimmable3(bool state, uint8_t level) { enqueueDimmable(3, state, level); }
 #endif
@@ -127,7 +128,7 @@ void identifyOnOff0(uint16_t seconds) {
 void identifyOnOff1(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyOnOff, 1, seconds);
 }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_RGB
+#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
 void identifyOnOff2(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyOnOff, 2, seconds);
 }
@@ -142,10 +143,10 @@ void identifyOnOff4(uint16_t seconds) {
 void identifyDimmable0(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyDimmable, 0, seconds);
 }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_RGB
 void identifyDimmable1(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyDimmable, 1, seconds);
 }
+#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
 void identifyDimmable2(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyDimmable, 2, seconds);
 }
@@ -159,13 +160,14 @@ void identifyRgb(uint16_t seconds) {
 }
 
 bool configureEndpoints() {
-#if ZD_PROFILE == ZD_PROFILE_2_ONOFF_1_DIMMABLE_1_RGB
+#if ZD_PROFILE == ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
   void (*onOffCallbacks[zd::kOnOffCount])(bool) = {onOff0, onOff1};
   void (*onOffIdentifyCallbacks[zd::kOnOffCount])(uint16_t) = {
       identifyOnOff0, identifyOnOff1};
-  void (*dimmableCallbacks[zd::kDimmableCount])(bool, uint8_t) = {dimmable0};
+  void (*dimmableCallbacks[zd::kDimmableCount])(bool, uint8_t) = {
+      dimmable0, dimmable1};
   void (*dimmableIdentifyCallbacks[zd::kDimmableCount])(uint16_t) = {
-      identifyDimmable0};
+      identifyDimmable0, identifyDimmable1};
 #else
   void (*onOffCallbacks[zd::kOnOffCount])(bool) = {
       onOff0, onOff1, onOff2, onOff3, onOff4};
@@ -340,6 +342,8 @@ void printStatus() {
 void printHelp() {
   Serial.println("[serial] Commands:");
   Serial.println("[serial]   help | status | save-now | reboot | all-off");
+  Serial.printf("[serial]   key <1..%u>  (simulate a local short press)\n",
+                zd::kLocalButtonCount);
   Serial.printf("[serial]   set onoff <1..%u> <on|off>\n", zd::kOnOffCount);
   Serial.printf("[serial]   set dim <1..%u> <on|off> <0..255>\n",
                 zd::kDimmableCount);
@@ -446,6 +450,42 @@ bool turnAllOff() {
   return success;
 }
 
+bool toggleLocalChannel(uint8_t channel) {
+  if (channel < 1 || channel > zd::kLocalButtonCount) {
+    return false;
+  }
+
+  uint8_t index = channel - 1;
+  if (index < zd::kOnOffCount) {
+    return onOffLights[index].setLight(!deviceState.onOff[index]);
+  }
+
+  index -= zd::kOnOffCount;
+  if (index < zd::kDimmableCount) {
+    return dimmableLights[index].setLight(
+        !deviceState.dimmableOn[index], deviceState.dimmableLevel[index]);
+  }
+
+  return rgbLight.setLight(!deviceState.rgbOn, deviceState.rgbLevel,
+                           deviceState.red, deviceState.green,
+                           deviceState.blue);
+}
+
+bool processKeyCommand() {
+  char buffer[64] = {};
+  serialCommand.toCharArray(buffer, sizeof(buffer));
+  char *context = nullptr;
+  const char *verb = strtok_r(buffer, " ", &context);
+  const char *channelText = strtok_r(nullptr, " ", &context);
+  uint8_t channel = 0;
+  if (verb == nullptr || strcasecmp(verb, "key") != 0 ||
+      !parseByte(channelText, channel) ||
+      strtok_r(nullptr, " ", &context) != nullptr) {
+    return false;
+  }
+  return toggleLocalChannel(channel);
+}
+
 void processSerialCommand() {
   serialCommand.trim();
   if (serialCommand.equalsIgnoreCase("help")) {
@@ -461,6 +501,14 @@ void processSerialCommand() {
   } else if (serialCommand.equalsIgnoreCase("all-off")) {
     Serial.printf("[serial] All outputs: %s\n",
                   turnAllOff() ? "commanded OFF" : "ERROR");
+  } else if (serialCommand.startsWith("key ")) {
+    const bool accepted = processKeyCommand();
+    Serial.printf("[input] Simulated local key: %s\n",
+                  accepted ? "accepted" : "ERROR: invalid or failed");
+    if (!accepted) {
+      ++rejectedSerialCommandCount;
+      printHelp();
+    }
   } else if (serialCommand.startsWith("set ")) {
     const bool accepted = processSetCommand();
     Serial.printf("[serial] Set command: %s\n",
@@ -555,6 +603,9 @@ void setup() {
                 static_cast<unsigned>(zd::kChannelCount),
                 static_cast<unsigned>(zd::kOnOffEndpointFirst),
                 static_cast<unsigned>(zd::kLastEndpoint));
+  Serial.printf("[input] Reserved %u local keys plus %u service key; GPIO mapping pending\n",
+                static_cast<unsigned>(zd::kLocalButtonCount),
+                static_cast<unsigned>(zd::kServiceButtonCount));
   if (!Zigbee.begin()) {
     Serial.println("[zigbee] ERROR: stack failed to start; rebooting");
     delay(2000);

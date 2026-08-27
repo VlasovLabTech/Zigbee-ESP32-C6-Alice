@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.kicad_prl
+datasheets/
+bom/orders/
+*.bak

@@ -1,0 +1,80 @@
+=== Design Analysis ===
+
+--- decoupling ---
+  [1] INFO DC-DET: Decoupling on +12V
+      Detail: Decoupling capacitors on power rail +12V
+      Stages: schematic, layout
+  [2] INFO DC-DET: Decoupling on +3V3
+      Detail: Decoupling capacitors on power rail +3V3
+      Stages: schematic, layout
+
+--- decoupling_coverage ---
+  [3] INFO DO-DET: Decoupling coverage on +12V
+      Detail: Decoupling frequency coverage for rail +12V
+      Stages: schematic
+  [4] INFO DO-DET: Decoupling coverage on +3V3
+      Detail: Decoupling frequency coverage for rail +3V3
+      Stages: schematic
+
+--- discrete_semiconductors ---
+  [5] INFO TR-DET: Transistor Q1 mosfet
+      Detail: Transistor circuit (mosfet) detected
+      Stages: schematic
+  [6] INFO TR-DET: Transistor Q2 mosfet
+      Detail: Transistor circuit (mosfet) detected
+      Stages: schematic
+
+--- lifecycle ---
+  [7] INFO LC-007: Lifecycle audit not run � --lifecycle flag not passed
+      Detail: Component lifecycle / obsolescence audit was not run this session. Reason: --lifecycle flag not passed (run with --lifecycle to query DigiKey / Mouser / LCSC / element14 for obsolescence + operating-temp coverage; requires network + API keys). The review cannot report active / NRND / EOL / obsolete status, last-time-buy windows, or operating-temperature coverage for any BOM part. Treat the lifecycle section of the report as 'not performed'.
+      Fix:    Run with --lifecycle (requires DIGIKEY_CLIENT_ID / MOUSER_SEARCH_API_KEY / ELEMENT14_API_KEY env vars; LCSC needs no auth) to populate this section. If intentionally skipped, note it explicitly in the report's 'Not Performed' section.
+      Stages: schematic
+
+--- passive_filters ---
+  [8] INFO RC-DET: RC filter R1/C9 at 15.92Hz
+      Detail: low-pass RC filter
+      Stages: schematic
+
+--- protection ---
+  [9] INFO EP-AUD: ESD audit J2 (uart): none coverage
+      Detail: ESD protection audit for uart connector J2: none coverage.
+      Stages: schematic
+  [10] INFO EP-AUD: ESD audit J3 (header): none coverage
+      Detail: ESD protection audit for header connector J3: none coverage.
+      Stages: schematic
+  [11] INFO EP-AUD: ESD audit J4 (header): none coverage
+      Detail: ESD protection audit for header connector J4: none coverage.
+      Stages: schematic
+  [12] INFO EP-AUD: ESD audit J5 (header): none coverage
+      Detail: ESD protection audit for header connector J5: none coverage.
+      Stages: schematic
+  [13] INFO EP-AUD: ESD audit J6 (header): none coverage
+      Detail: ESD protection audit for header connector J6: none coverage.
+      Stages: schematic
+  [14] INFO EP-AUD: ESD audit J7 (header): none coverage
+      Detail: ESD protection audit for header connector J7: none coverage.
+      Stages: schematic
+  [15] INFO EP-AUD: ESD audit J8 (header): none coverage
+      Detail: ESD protection audit for header connector J8: none coverage.
+      Stages: schematic
+
+--- sourcing ---
+  [16] ERROR SS-001: Sourcing blocker: BOM has <50% MPN coverage (8/23 unique parts). Board is not pre-fab ready.
+      Detail: Sourcing audit: 8 of 23 unique BOM lines (grouped by value + footprint) carry a manufacturer part number (34.8%). Pre-fab readiness requires 100% coverage; production assembly requires all parts sourceable via one of the supported distributors.
+      Fix:    Populate the MPN field on the listed refs (use the digikey / mouser / lcsc / element14 skill to search by value/footprint when the MPN isn't already known).
+      Stages: pre_fab
+
+--- verification ---
+  [17] WARNING DS-002: No datasheets directory found (10/41 parts have MPNs). Sync datasheets before making pin-level claims.
+      Fix:    Run datasheet sync via the digikey / mouser / lcsc / element14 skill (which one depends on the user's distributor access and API credentials). A ./datasheets/ directory with PDFs and a manifest.json enables pin-level verification in the next analyzer run.
+      Stages: schematic
+
+--- voltage_dividers ---
+  [18] INFO VD-DET: Voltage divider R11/R12
+      Detail: Resistive voltage divider detected
+      Stages: schematic
+  [19] INFO VD-DET: Voltage divider R7/R8
+      Detail: Resistive voltage divider detected
+      Stages: schematic
+
+Total: 19 (1 error, 1 warning, 17 info)

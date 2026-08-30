@@ -45,7 +45,7 @@ class StateStore {
                 "Application state should remain a compact NVS blob");
 
   static constexpr uint32_t kMagic = 0x5453445AUL;  // "ZDST" in little endian.
-  static constexpr uint16_t kSchemaVersion = 1;
+  static constexpr uint16_t kSchemaVersion = 2;
   static constexpr char kNamespace[] = "zd-state";
   static constexpr char kSnapshotKey[] = "snapshot";
 

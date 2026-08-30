@@ -38,9 +38,6 @@ bool StateStore::begin(DeviceState &state) {
   loadedValidSnapshot_ = true;
 
 #if ZD_RESTORE_LIGHTS == ZD_FORCE_OFF
-  for (bool &value : state.onOff) {
-    value = false;
-  }
   for (bool &value : state.dimmableOn) {
     value = false;
   }
@@ -140,19 +137,14 @@ StateStore::Snapshot StateStore::encode(const DeviceState &state, uint32_t seque
   snapshot.configFingerprint = kConfigFingerprint;
   snapshot.sequence = sequence;
 
-  for (uint8_t index = 0; index < kOnOffCount; ++index) {
-    if (state.onOff[index]) {
-      snapshot.stateMask |= 1U << index;
-    }
-  }
   for (uint8_t index = 0; index < kDimmableCount; ++index) {
     if (state.dimmableOn[index]) {
-      snapshot.stateMask |= 1U << (kOnOffCount + index);
+      snapshot.stateMask |= 1U << index;
     }
     snapshot.dimmableLevel[index] = state.dimmableLevel[index];
   }
   if (state.rgbOn) {
-    snapshot.stateMask |= 1U << (kOnOffCount + kDimmableCount);
+    snapshot.stateMask |= 1U << kDimmableCount;
   }
   snapshot.rgbLevel = state.rgbLevel;
   snapshot.red = state.red;
@@ -163,16 +155,12 @@ StateStore::Snapshot StateStore::encode(const DeviceState &state, uint32_t seque
 }
 
 void StateStore::decode(const Snapshot &snapshot, DeviceState &state) {
-  for (uint8_t index = 0; index < kOnOffCount; ++index) {
-    state.onOff[index] = (snapshot.stateMask & (1U << index)) != 0;
-  }
   for (uint8_t index = 0; index < kDimmableCount; ++index) {
-    state.dimmableOn[index] =
-        (snapshot.stateMask & (1U << (kOnOffCount + index))) != 0;
+    state.dimmableOn[index] = (snapshot.stateMask & (1U << index)) != 0;
     state.dimmableLevel[index] = snapshot.dimmableLevel[index];
   }
   state.rgbOn =
-      (snapshot.stateMask & (1U << (kOnOffCount + kDimmableCount))) != 0;
+      (snapshot.stateMask & (1U << kDimmableCount)) != 0;
   state.rgbLevel = snapshot.rgbLevel;
   state.red = snapshot.red;
   state.green = snapshot.green;

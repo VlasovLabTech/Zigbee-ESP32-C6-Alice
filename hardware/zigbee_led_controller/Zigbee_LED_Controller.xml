@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>C:\Users\User\Desktop\Projects\ZigbeeDevices\hardware\zigbee_led_controller\Zigbee_LED_Controller.kicad_sch</source>
-    <date>2026-08-27T19:16:00</date>
+    <source>Zigbee_LED_Controller.kicad_sch</source>
+    <date>2026-08-30T15:26:56</date>
     <tool>Eeschema 10.0.5</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
-        <title>ESP32-C6 Zigbee LED controller: 2 PWM + 1 ARGB</title>
+        <title>ESP32-C6 Zigbee LED controller: 2 Dimmable + 1 ARGB</title>
         <company>VlasovLabTech</company>
         <rev>0.1</rev>
         <date>2026-08-27</date>
         <source>Zigbee_LED_Controller.kicad_sch</source>
-        <comment number="1" value="12 V input; two 3 A low-side PWM channels; one experimental 3.3 V ARGB DATA"/>
+        <comment number="1" value="12 V input; EP1/EP2 3 A dimmable outputs; EP3 experimental 3.3 V ARGB DATA"/>
         <comment number="2" value="No fuse, reverse-polarity protection, TVS or test points in revision 0.1"/>
         <comment number="3" value=""/>
         <comment number="4" value=""/>
@@ -26,12 +26,12 @@
   <components>
     <comp ref="C1">
       <value>220u/25V</value>
-      <footprint>Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</footprint>
-      <description>12 V bulk capacitor</description>
+      <footprint>Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder</footprint>
+      <description>KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)</description>
       <fields>
-        <field name="Footprint">Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</field>
+        <field name="Footprint">Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder</field>
         <field name="Datasheet"/>
-        <field name="Description">12 V bulk capacitor</field>
+        <field name="Description">KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)</field>
       </fields>
       <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
       <property name="Sheetname" value="Zigbee_LED_Controller"/>
@@ -51,12 +51,12 @@
     </comp>
     <comp ref="C2">
       <value>220u/25V</value>
-      <footprint>Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</footprint>
-      <description>12 V bulk capacitor</description>
+      <footprint>Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder</footprint>
+      <description>KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)</description>
       <fields>
-        <field name="Footprint">Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</field>
+        <field name="Footprint">Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder</field>
         <field name="Datasheet"/>
-        <field name="Description">12 V bulk capacitor</field>
+        <field name="Description">KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)</field>
       </fields>
       <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
       <property name="Sheetname" value="Zigbee_LED_Controller"/>
@@ -76,12 +76,12 @@
     </comp>
     <comp ref="C3">
       <value>220u/25V DNP</value>
-      <footprint>Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</footprint>
-      <description>12 V bulk capacitor</description>
+      <footprint>Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder</footprint>
+      <description>KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)</description>
       <fields>
-        <field name="Footprint">Capacitor_THT:CP_Radial_D8.0mm_P3.50mm</field>
+        <field name="Footprint">Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder</field>
         <field name="Datasheet"/>
-        <field name="Description">12 V bulk capacitor</field>
+        <field name="Description">KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)</field>
       </fields>
       <libsource lib="Device" part="C_Polarized" description="Polarized capacitor"/>
       <property name="Sheetname" value="Zigbee_LED_Controller"/>
@@ -102,10 +102,10 @@
     </comp>
     <comp ref="C4">
       <value>10u/25V</value>
-      <footprint>Capacitor_SMD:C_1206_3216Metric</footprint>
+      <footprint>Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder</footprint>
       <description>12 V ceramic bulk bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_1206_3216Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">12 V ceramic bulk bypass</field>
       </fields>
@@ -127,10 +127,10 @@
     </comp>
     <comp ref="C5">
       <value>100n/50V</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>12 V high-frequency bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">12 V high-frequency bypass</field>
       </fields>
@@ -152,10 +152,10 @@
     </comp>
     <comp ref="C6">
       <value>10u</value>
-      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>ESP32-C6 local bulk capacitor</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">ESP32-C6 local bulk capacitor</field>
       </fields>
@@ -177,10 +177,10 @@
     </comp>
     <comp ref="C7">
       <value>10u</value>
-      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>ESP32-C6 local bulk capacitor</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">ESP32-C6 local bulk capacitor</field>
       </fields>
@@ -202,10 +202,10 @@
     </comp>
     <comp ref="C8">
       <value>100n</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>ESP32-C6 high-frequency bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">ESP32-C6 high-frequency bypass</field>
       </fields>
@@ -227,10 +227,10 @@
     </comp>
     <comp ref="C9">
       <value>1u</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>EN power-on reset delay capacitor</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">EN power-on reset delay capacitor</field>
       </fields>
@@ -252,10 +252,10 @@
     </comp>
     <comp ref="C10">
       <value>100n</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>UCC27517 local ceramic bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">UCC27517 local ceramic bypass</field>
       </fields>
@@ -277,10 +277,10 @@
     </comp>
     <comp ref="C11">
       <value>1u</value>
-      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>UCC27517 local bulk bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">UCC27517 local bulk bypass</field>
       </fields>
@@ -302,10 +302,10 @@
     </comp>
     <comp ref="C12">
       <value>100n</value>
-      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>UCC27517 local ceramic bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">UCC27517 local ceramic bypass</field>
       </fields>
@@ -327,10 +327,10 @@
     </comp>
     <comp ref="C13">
       <value>1u</value>
-      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <footprint>Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</footprint>
       <description>UCC27517 local bulk bypass</description>
       <fields>
-        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">UCC27517 local bulk bypass</field>
       </fields>
@@ -341,6 +341,31 @@
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>486de163-8a6d-5479-be0a-cdd892306d0d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>STATUS</value>
+      <footprint>LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder</footprint>
+      <description>Ordinary 0805 status LED on GPIO8, active-low</description>
+      <fields>
+        <field name="Footprint">LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder</field>
+        <field name="Datasheet"/>
+        <field name="Description">Ordinary 0805 status LED on GPIO8, active-low</field>
+      </fields>
+      <libsource lib="Device" part="LED" description="Light emitting diode"/>
+      <property name="Sheetname" value="Zigbee_LED_Controller"/>
+      <property name="Sheetfile" value="Zigbee_LED_Controller.kicad_sch"/>
+      <property name="ki_keywords" value="LED diode"/>
+      <property name="ki_fp_filters" value="LED* LED_SMD:* LED_THT:*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fe46effc-bfcf-5e29-9e57-a09e5c8442f4</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -413,16 +438,16 @@
       </units>
     </comp>
     <comp ref="J3">
-      <value>PWM1 OUT</value>
+      <value>EP1 DIMMABLE OUT</value>
       <footprint>Zigbee_LED_Controller:TerminalBlock_WJ350_1x02_P3.5mm</footprint>
-      <description>PWM channel 1 output terminal</description>
+      <description>Endpoint 1 dimmable PWM output terminal</description>
       <fields>
         <field name="MPN">WJ350-3.5-02P-14-00A</field>
         <field name="Manufacturer">Cixi Wanjie</field>
         <field name="BOM Comments">Catalog rating 10 A</field>
         <field name="Footprint">Zigbee_LED_Controller:TerminalBlock_WJ350_1x02_P3.5mm</field>
         <field name="Datasheet"/>
-        <field name="Description">PWM channel 1 output terminal</field>
+        <field name="Description">Endpoint 1 dimmable PWM output terminal</field>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
       <property name="MPN" value="WJ350-3.5-02P-14-00A"/>
@@ -444,16 +469,16 @@
       </units>
     </comp>
     <comp ref="J4">
-      <value>PWM2 OUT</value>
+      <value>EP2 DIMMABLE OUT</value>
       <footprint>Zigbee_LED_Controller:TerminalBlock_WJ350_1x02_P3.5mm</footprint>
-      <description>PWM channel 2 output terminal</description>
+      <description>Endpoint 2 dimmable PWM output terminal</description>
       <fields>
         <field name="MPN">WJ350-3.5-02P-14-00A</field>
         <field name="Manufacturer">Cixi Wanjie</field>
         <field name="BOM Comments">Catalog rating 10 A</field>
         <field name="Footprint">Zigbee_LED_Controller:TerminalBlock_WJ350_1x02_P3.5mm</field>
         <field name="Datasheet"/>
-        <field name="Description">PWM channel 2 output terminal</field>
+        <field name="Description">Endpoint 2 dimmable PWM output terminal</field>
       </fields>
       <libsource lib="Connector_Generic" part="Conn_01x02" description="Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)"/>
       <property name="MPN" value="WJ350-3.5-02P-14-00A"/>
@@ -475,7 +500,7 @@
       </units>
     </comp>
     <comp ref="J5">
-      <value>ARGB 12V / DATA / GND</value>
+      <value>EP3 ARGB 12V / DATA / GND</value>
       <footprint>Zigbee_LED_Controller:TerminalBlock_WJ350_1x03_P3.5mm</footprint>
       <description>Three-wire 12 V addressable LED strip output</description>
       <fields>
@@ -583,14 +608,14 @@
     </comp>
     <comp ref="Q1">
       <value>BSC014N04LS</value>
-      <footprint>Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm</footprint>
+      <footprint>Zigbee_LED_Controller:Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8</footprint>
       <datasheet>https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc014n04ls-datasheet-en.pdf</datasheet>
       <description>40 V N-channel MOSFET, MPN pending physical package confirmation</description>
       <fields>
         <field name="MPN">BSC014N04LSATMA1</field>
         <field name="Manufacturer">Infineon</field>
         <field name="BOM Comments">Pending confirmation against marking on received package</field>
-        <field name="Footprint">Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm</field>
+        <field name="Footprint">Zigbee_LED_Controller:Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8</field>
         <field name="Datasheet">https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc014n04ls-datasheet-en.pdf</field>
         <field name="Description">40 V N-channel MOSFET, MPN pending physical package confirmation</field>
       </fields>
@@ -619,14 +644,14 @@
     </comp>
     <comp ref="Q2">
       <value>BSC014N04LS</value>
-      <footprint>Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm</footprint>
+      <footprint>Zigbee_LED_Controller:Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8</footprint>
       <datasheet>https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc014n04ls-datasheet-en.pdf</datasheet>
       <description>40 V N-channel MOSFET, MPN pending physical package confirmation</description>
       <fields>
         <field name="MPN">BSC014N04LSATMA1</field>
         <field name="Manufacturer">Infineon</field>
         <field name="BOM Comments">Pending confirmation against marking on received package</field>
-        <field name="Footprint">Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm</field>
+        <field name="Footprint">Zigbee_LED_Controller:Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8</field>
         <field name="Datasheet">https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc014n04ls-datasheet-en.pdf</field>
         <field name="Description">40 V N-channel MOSFET, MPN pending physical package confirmation</field>
       </fields>
@@ -655,10 +680,10 @@
     </comp>
     <comp ref="R1">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>EN pull-up</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">EN pull-up</field>
       </fields>
@@ -680,10 +705,10 @@
     </comp>
     <comp ref="R2">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>GPIO8 boot-configuration pull-up</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">GPIO8 boot-configuration pull-up</field>
       </fields>
@@ -705,10 +730,10 @@
     </comp>
     <comp ref="R3">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>GPIO9 normal-boot pull-up</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">GPIO9 normal-boot pull-up</field>
       </fields>
@@ -730,10 +755,10 @@
     </comp>
     <comp ref="R4">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>BTN1 pull-up</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">BTN1 pull-up</field>
       </fields>
@@ -755,10 +780,10 @@
     </comp>
     <comp ref="R5">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>BTN2 pull-up</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">BTN2 pull-up</field>
       </fields>
@@ -780,10 +805,10 @@
     </comp>
     <comp ref="R6">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>BTN3 pull-up</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">BTN3 pull-up</field>
       </fields>
@@ -805,10 +830,10 @@
     </comp>
     <comp ref="R7">
       <value>100R</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>GPIO-to-driver series resistor</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">GPIO-to-driver series resistor</field>
       </fields>
@@ -830,10 +855,10 @@
     </comp>
     <comp ref="R8">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>Driver input pull-down</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">Driver input pull-down</field>
       </fields>
@@ -855,10 +880,10 @@
     </comp>
     <comp ref="R9">
       <value>10R</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>MOSFET gate resistor</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">MOSFET gate resistor</field>
       </fields>
@@ -880,10 +905,10 @@
     </comp>
     <comp ref="R10">
       <value>47k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>MOSFET gate-source pull-down</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">MOSFET gate-source pull-down</field>
       </fields>
@@ -905,10 +930,10 @@
     </comp>
     <comp ref="R11">
       <value>100R</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>GPIO-to-driver series resistor</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">GPIO-to-driver series resistor</field>
       </fields>
@@ -930,10 +955,10 @@
     </comp>
     <comp ref="R12">
       <value>10k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>Driver input pull-down</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">Driver input pull-down</field>
       </fields>
@@ -955,10 +980,10 @@
     </comp>
     <comp ref="R13">
       <value>10R</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>MOSFET gate resistor</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">MOSFET gate resistor</field>
       </fields>
@@ -980,10 +1005,10 @@
     </comp>
     <comp ref="R14">
       <value>47k</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>MOSFET gate-source pull-down</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">MOSFET gate-source pull-down</field>
       </fields>
@@ -1005,10 +1030,10 @@
     </comp>
     <comp ref="R15">
       <value>100R</value>
-      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
       <description>Experimental 3.3 V ARGB data series resistor</description>
       <fields>
-        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
         <field name="Datasheet"/>
         <field name="Description">Experimental 3.3 V ARGB data series resistor</field>
       </fields>
@@ -1019,6 +1044,31 @@
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>927a7eed-8805-53b8-8bc3-227c88a36d19</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R16">
+      <value>1k</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</footprint>
+      <description>GPIO8 status LED current-limiting resistor</description>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder</field>
+        <field name="Datasheet"/>
+        <field name="Description">GPIO8 status LED current-limiting resistor</field>
+      </fields>
+      <libsource lib="Device" part="R" description="Resistor"/>
+      <property name="Sheetname" value="Zigbee_LED_Controller"/>
+      <property name="Sheetfile" value="Zigbee_LED_Controller.kicad_sch"/>
+      <property name="ki_keywords" value="R res resistor"/>
+      <property name="ki_fp_filters" value="R_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0dda49f9-8d25-59bd-ac4e-d4bc07e29625</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -1121,13 +1171,13 @@
     </comp>
     <comp ref="U3">
       <value>UCC27517DBVR</value>
-      <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
+      <footprint>Package_TO_SOT_SMD:SOT-23-5_HandSoldering</footprint>
       <datasheet>https://www.ti.com/lit/ds/symlink/ucc27517.pdf</datasheet>
       <description>4 A low-side gate driver, SOT-23-5</description>
       <fields>
         <field name="MPN">UCC27517DBVR</field>
         <field name="Manufacturer">Texas Instruments</field>
-        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5_HandSoldering</field>
         <field name="Datasheet">https://www.ti.com/lit/ds/symlink/ucc27517.pdf</field>
         <field name="Description">4 A low-side gate driver, SOT-23-5</field>
       </fields>
@@ -1152,13 +1202,13 @@
     </comp>
     <comp ref="U4">
       <value>UCC27517DBVR</value>
-      <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
+      <footprint>Package_TO_SOT_SMD:SOT-23-5_HandSoldering</footprint>
       <datasheet>https://www.ti.com/lit/ds/symlink/ucc27517.pdf</datasheet>
       <description>4 A low-side gate driver, SOT-23-5</description>
       <fields>
         <field name="MPN">UCC27517DBVR</field>
         <field name="Manufacturer">Texas Instruments</field>
-        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5_HandSoldering</field>
         <field name="Datasheet">https://www.ti.com/lit/ds/symlink/ucc27517.pdf</field>
         <field name="Description">4 A low-side gate driver, SOT-23-5</field>
       </fields>
@@ -1271,6 +1321,26 @@
       <pins>
         <pin num="1" name="" type="passive"/>
         <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="LED">
+      <description>Light emitting diode</description>
+      <footprints>
+        <fp>LED*</fp>
+        <fp>LED_SMD:*</fp>
+        <fp>LED_THT:*</fp>
+      </footprints>
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">LED</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">Light emitting diode</field>
+        <field name="Sim.Pins">1=K 2=A</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="Device" part="R">
@@ -1401,6 +1471,7 @@
       <node ref="C6" pin="1" pintype="passive"/>
       <node ref="C7" pin="1" pintype="passive"/>
       <node ref="C8" pin="1" pintype="passive"/>
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
       <node ref="J2" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
       <node ref="R1" pin="1" pintype="passive"/>
       <node ref="R2" pin="1" pintype="passive"/>
@@ -1433,74 +1504,75 @@
       <node ref="J5" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
       <node ref="R15" pin="2" pintype="passive"/>
     </net>
-    <net code="4" name="/ARGB_GPIO6" class="Default">
-      <node ref="R15" pin="1" pintype="passive"/>
-      <node ref="U2" pin="6" pinfunction="IO6_6" pintype="bidirectional"/>
-    </net>
-    <net code="5" name="/BOOT_CFG_GPIO8" class="Default">
+    <net code="4" name="/BOOT_CFG_GPIO8" class="Default">
+      <node ref="R16" pin="2" pintype="passive"/>
       <node ref="R2" pin="2" pintype="passive"/>
       <node ref="U2" pin="10" pinfunction="IO8_10" pintype="bidirectional"/>
     </net>
-    <net code="6" name="/BOOT_GPIO9" class="Default">
+    <net code="5" name="/BOOT_GPIO9" class="Default">
       <node ref="J2" pin="5" pinfunction="Pin_5_5" pintype="passive"/>
       <node ref="R3" pin="2" pintype="passive"/>
       <node ref="U2" pin="15" pinfunction="IO9_15" pintype="bidirectional"/>
     </net>
-    <net code="7" name="/BTN1_GPIO0" class="Default">
+    <net code="6" name="/BTN1_GPIO0" class="Default">
       <node ref="J6" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
       <node ref="R4" pin="2" pintype="passive"/>
       <node ref="U2" pin="8" pinfunction="IO0_8" pintype="bidirectional"/>
     </net>
-    <net code="8" name="/BTN2_GPIO1" class="Default">
+    <net code="7" name="/BTN2_GPIO1" class="Default">
       <node ref="J7" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
       <node ref="R5" pin="2" pintype="passive"/>
       <node ref="U2" pin="9" pinfunction="IO1_9" pintype="bidirectional"/>
     </net>
-    <net code="9" name="/BTN3_GPIO2" class="Default">
+    <net code="8" name="/BTN3_GPIO2" class="Default">
       <node ref="J8" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
       <node ref="R6" pin="2" pintype="passive"/>
       <node ref="U2" pin="27" pinfunction="IO2_27" pintype="bidirectional"/>
     </net>
-    <net code="10" name="/DRV1_IN" class="Default">
+    <net code="9" name="/DRV1_IN" class="Default">
       <node ref="R7" pin="2" pintype="passive"/>
       <node ref="R8" pin="1" pintype="passive"/>
       <node ref="U3" pin="3" pinfunction="IN+_3" pintype="input"/>
     </net>
-    <net code="11" name="/DRV2_IN" class="Default">
+    <net code="10" name="/DRV2_IN" class="Default">
       <node ref="R11" pin="2" pintype="passive"/>
       <node ref="R12" pin="1" pintype="passive"/>
       <node ref="U4" pin="3" pinfunction="IN+_3" pintype="input"/>
     </net>
-    <net code="12" name="/ESP_EN" class="Default">
+    <net code="11" name="/EP1_DIMMABLE_GPIO20" class="Default">
+      <node ref="R7" pin="1" pintype="passive"/>
+      <node ref="U2" pin="18" pinfunction="IO20_18" pintype="bidirectional"/>
+    </net>
+    <net code="12" name="/EP2_DIMMABLE_GPIO21" class="Default">
+      <node ref="R11" pin="1" pintype="passive"/>
+      <node ref="U2" pin="19" pinfunction="IO21_19" pintype="bidirectional"/>
+    </net>
+    <net code="13" name="/EP3_ARGB_GPIO22" class="Default">
+      <node ref="R15" pin="1" pintype="passive"/>
+      <node ref="U2" pin="20" pinfunction="IO22_20" pintype="bidirectional"/>
+    </net>
+    <net code="14" name="/ESP_EN" class="Default">
       <node ref="C9" pin="1" pintype="passive"/>
       <node ref="J2" pin="6" pinfunction="Pin_6_6" pintype="passive"/>
       <node ref="R1" pin="2" pintype="passive"/>
       <node ref="U2" pin="3" pinfunction="EN_3" pintype="input"/>
     </net>
-    <net code="13" name="/GATE1" class="Default">
+    <net code="15" name="/GATE1" class="Default">
       <node ref="Q1" pin="4" pinfunction="G_4" pintype="input"/>
       <node ref="R10" pin="1" pintype="passive"/>
       <node ref="R9" pin="2" pintype="passive"/>
     </net>
-    <net code="14" name="/GATE2" class="Default">
+    <net code="16" name="/GATE2" class="Default">
       <node ref="Q2" pin="4" pinfunction="G_4" pintype="input"/>
       <node ref="R13" pin="2" pintype="passive"/>
       <node ref="R14" pin="1" pintype="passive"/>
     </net>
-    <net code="15" name="/PWM1_GPIO4" class="Default">
-      <node ref="R7" pin="1" pintype="passive"/>
-      <node ref="U2" pin="4" pinfunction="IO4_4" pintype="bidirectional"/>
-    </net>
-    <net code="16" name="/PWM1_SW" class="Default">
+    <net code="17" name="/PWM1_SW" class="Default">
       <node ref="J3" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
       <node ref="Q1" pin="5" pinfunction="D_5" pintype="passive"/>
       <node ref="Q1" pin="6" pinfunction="D_6" pintype="passive"/>
       <node ref="Q1" pin="7" pinfunction="D_7" pintype="passive"/>
       <node ref="Q1" pin="8" pinfunction="D_8" pintype="passive"/>
-    </net>
-    <net code="17" name="/PWM2_GPIO5" class="Default">
-      <node ref="R11" pin="1" pintype="passive"/>
-      <node ref="U2" pin="5" pinfunction="IO5_5" pintype="bidirectional"/>
     </net>
     <net code="18" name="/PWM2_SW" class="Default">
       <node ref="J4" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
@@ -1557,54 +1629,58 @@
       <node ref="U4" pin="1" pinfunction="IN-_1" pintype="input"/>
       <node ref="U4" pin="2" pinfunction="GND_2" pintype="power_in"/>
     </net>
-    <net code="22" name="Net-(U3-OUT)" class="Default">
+    <net code="22" name="Net-(D1-K)" class="Default">
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="R16" pin="1" pintype="passive"/>
+    </net>
+    <net code="23" name="Net-(U3-OUT)" class="Default">
       <node ref="R9" pin="1" pintype="passive"/>
       <node ref="U3" pin="4" pinfunction="OUT_4" pintype="output"/>
     </net>
-    <net code="23" name="Net-(U4-OUT)" class="Default">
+    <net code="24" name="Net-(U4-OUT)" class="Default">
       <node ref="R13" pin="1" pintype="passive"/>
       <node ref="U4" pin="4" pinfunction="OUT_4" pintype="output"/>
     </net>
-    <net code="24" name="unconnected-(U2-IO3-Pad26)" class="Default">
+    <net code="25" name="unconnected-(U2-IO3-Pad26)" class="Default">
       <node ref="U2" pin="26" pinfunction="IO3_26" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="25" name="unconnected-(U2-IO7-Pad7)" class="Default">
+    <net code="26" name="unconnected-(U2-IO4-Pad4)" class="Default">
+      <node ref="U2" pin="4" pinfunction="IO4_4" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="27" name="unconnected-(U2-IO5-Pad5)" class="Default">
+      <node ref="U2" pin="5" pinfunction="IO5_5" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="28" name="unconnected-(U2-IO6-Pad6)" class="Default">
+      <node ref="U2" pin="6" pinfunction="IO6_6" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="29" name="unconnected-(U2-IO7-Pad7)" class="Default">
       <node ref="U2" pin="7" pinfunction="IO7_7" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="26" name="unconnected-(U2-IO10-Pad11)" class="Default">
+    <net code="30" name="unconnected-(U2-IO10-Pad11)" class="Default">
       <node ref="U2" pin="11" pinfunction="IO10_11" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="27" name="unconnected-(U2-IO11-Pad12)" class="Default">
+    <net code="31" name="unconnected-(U2-IO11-Pad12)" class="Default">
       <node ref="U2" pin="12" pinfunction="IO11_12" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="28" name="unconnected-(U2-IO12-Pad13)" class="Default">
+    <net code="32" name="unconnected-(U2-IO12-Pad13)" class="Default">
       <node ref="U2" pin="13" pinfunction="IO12_13" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="29" name="unconnected-(U2-IO13-Pad14)" class="Default">
+    <net code="33" name="unconnected-(U2-IO13-Pad14)" class="Default">
       <node ref="U2" pin="14" pinfunction="IO13_14" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="30" name="unconnected-(U2-IO15-Pad23)" class="Default">
+    <net code="34" name="unconnected-(U2-IO15-Pad23)" class="Default">
       <node ref="U2" pin="23" pinfunction="IO15_23" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="31" name="unconnected-(U2-IO18-Pad16)" class="Default">
+    <net code="35" name="unconnected-(U2-IO18-Pad16)" class="Default">
       <node ref="U2" pin="16" pinfunction="IO18_16" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="32" name="unconnected-(U2-IO19-Pad17)" class="Default">
+    <net code="36" name="unconnected-(U2-IO19-Pad17)" class="Default">
       <node ref="U2" pin="17" pinfunction="IO19_17" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="33" name="unconnected-(U2-IO20-Pad18)" class="Default">
-      <node ref="U2" pin="18" pinfunction="IO20_18" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="34" name="unconnected-(U2-IO21-Pad19)" class="Default">
-      <node ref="U2" pin="19" pinfunction="IO21_19" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="35" name="unconnected-(U2-IO22-Pad20)" class="Default">
-      <node ref="U2" pin="20" pinfunction="IO22_20" pintype="bidirectional+no_connect"/>
-    </net>
-    <net code="36" name="unconnected-(U2-IO23-Pad21)" class="Default">
+    <net code="37" name="unconnected-(U2-IO23-Pad21)" class="Default">
       <node ref="U2" pin="21" pinfunction="IO23_21" pintype="bidirectional+no_connect"/>
     </net>
-    <net code="37" name="unconnected-(U2-NC-Pad22)" class="Default">
+    <net code="38" name="unconnected-(U2-NC-Pad22)" class="Default">
       <node ref="U2" pin="22" pinfunction="NC_22" pintype="no_connect"/>
     </net>
   </nets>

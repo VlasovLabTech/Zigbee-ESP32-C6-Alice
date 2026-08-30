@@ -2,13 +2,13 @@
 
 #include "DeviceConfig.h"
 
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
 #include <esp32-hal-rmt.h>
 #endif
 
 namespace zd {
 
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
 namespace {
 
 constexpr size_t kSymbolsPerRgbPixel = 24;
@@ -22,11 +22,6 @@ void OutputManager::beginSafe() {
   rgbLedWrite(kDiagnosticRgbGpio, 0, 0, 0);
   Serial.println("[output] Safe diagnostic backend initialized; external GPIO untouched");
 #else
-  for (const uint8_t gpio : kOnOffOutputGpios) {
-    pinMode(gpio, OUTPUT);
-    digitalWrite(gpio, LOW);
-  }
-
   if (!initialized_) {
     if (!ledcSetClockSource(LEDC_USE_PLL_DIV_CLK)) {
       Serial.println("[output] ERROR: LEDC 80 MHz PLL clock selection failed");
@@ -55,33 +50,22 @@ void OutputManager::beginSafe() {
     ledcWrite(gpio, 0);
   }
   writeAddressableRgb(0, 0, 0);
-  Serial.printf("[output] nanoESP32-C6 GPIO backend: ON/OFF=%u,%u PWM=%u,%u RGB=%u\n",
-                kOnOffOutputGpios[0], kOnOffOutputGpios[1],
+#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+  constexpr char kBackendName[] = "nanoESP32-C6";
+#else
+  constexpr char kBackendName[] = "compact PCB";
+#endif
+  Serial.printf("[output] %s backend: PWM=%u,%u RGB=%u\n", kBackendName,
                 kDimmableOutputGpios[0], kDimmableOutputGpios[1],
                 kAddressableRgbGpio);
 #endif
 }
 
 void OutputManager::applyAll(const DeviceState &state) {
-  for (uint8_t index = 0; index < kOnOffCount; ++index) {
-    applyOnOff(index, state.onOff[index]);
-  }
   for (uint8_t index = 0; index < kDimmableCount; ++index) {
     applyDimmable(index, state.dimmableOn[index], state.dimmableLevel[index]);
   }
   applyRgb(state.rgbOn, state.rgbLevel, state.red, state.green, state.blue);
-}
-
-void OutputManager::applyOnOff(uint8_t index, bool on) {
-  Serial.printf("[output] On/Off %u: %s\n", static_cast<unsigned>(index + 1),
-                on ? "ON" : "OFF");
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_DIAGNOSTIC
-  rgbLedWrite(kDiagnosticRgbGpio, 0, on ? kDiagnosticBrightness : 0, 0);
-#else
-  if (index < kOnOffCount) {
-    digitalWrite(kOnOffOutputGpios[index], on ? HIGH : LOW);
-  }
-#endif
 }
 
 void OutputManager::applyDimmable(uint8_t index, bool on, uint8_t level) {
@@ -142,9 +126,6 @@ void OutputManager::identify(ChannelType type, uint8_t index,
 #else
     const bool visible = (remainingSeconds & 1U) != 0;
     switch (type) {
-      case ChannelType::OnOff:
-        applyOnOff(index, visible);
-        break;
       case ChannelType::Dimmable:
         applyDimmable(index, visible, 255);
         break;
@@ -163,9 +144,6 @@ uint8_t OutputManager::scale(uint8_t value, uint8_t level) {
 void OutputManager::restoreIndicator(ChannelType type, uint8_t index,
                                      const DeviceState &state) {
   switch (type) {
-    case ChannelType::OnOff:
-      applyOnOff(index, state.onOff[index]);
-      break;
     case ChannelType::Dimmable:
       applyDimmable(index, state.dimmableOn[index], state.dimmableLevel[index]);
       break;
@@ -175,7 +153,7 @@ void OutputManager::restoreIndicator(ChannelType type, uint8_t index,
   }
 }
 
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
 bool OutputManager::writeAddressableRgb(uint8_t red, uint8_t green,
                                         uint8_t blue) {
   if (!rgbRmtReady_) {

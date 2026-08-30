@@ -7,7 +7,6 @@
 namespace zd {
 
 struct DeviceState {
-  bool onOff[kOnOffCount] = {};
   bool dimmableOn[kDimmableCount] = {};
   uint8_t dimmableLevel[kDimmableCount] = {};
   bool rgbOn = false;

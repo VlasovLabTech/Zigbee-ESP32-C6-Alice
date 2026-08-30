@@ -9,6 +9,7 @@ namespace zd {
 enum class InputEventType : uint8_t {
   None,
   LocalShortPress,
+  ZigbeeCommissioningResetArmed,
   ZigbeeCommissioningReset,
 };
 
@@ -23,7 +24,7 @@ class InputManager {
   bool poll(InputEvent &event);
 
  private:
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
   struct ButtonState {
     bool rawPressed = false;
     bool stablePressed = false;

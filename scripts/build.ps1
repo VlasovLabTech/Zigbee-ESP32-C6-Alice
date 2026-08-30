@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('smoke', 'mvp', 'universal', 'universal-large')]
+    [ValidateSet('smoke', 'mvp', 'universal', 'universal-pcb')]
     [string]$Target = 'mvp'
 )
 
@@ -20,7 +20,7 @@ if ($Target -eq 'smoke') {
     $sketchPath = Join-Path $ProjectRoot 'firmware\universal_zigbee_device'
     $extraCompileArgs = @(
         '--build-property',
-        'compiler.cpp.extra_flags=-DZD_PROFILE=2 -DZD_OUTPUT_BACKEND=1'
+        'compiler.cpp.extra_flags=-DZD_OUTPUT_BACKEND=3'
     )
 }
 

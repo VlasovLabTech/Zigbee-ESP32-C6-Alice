@@ -25,9 +25,9 @@ body:
       label: Профиль прошивки
       options:
         - On/Off Light MVP
-        - 2 On/Off + 2 Dimmable + 1 Addressable RGB
-        - 5 On/Off + 4 Dimmable + 1 Addressable RGB
-        - Legacy 2 On/Off + 1 Dimmable + 1 RGB
+        - 2 Dimmable + 1 Addressable RGB (beta.4)
+        - Legacy beta.3 — 2 On/Off + 2 Dimmable + 1 Addressable RGB
+        - Legacy beta.1/beta.2
     validations:
       required: true
   - type: textarea

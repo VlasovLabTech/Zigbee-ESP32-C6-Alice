@@ -224,6 +224,7 @@ def load_specs() -> dict[str, SymbolSpec]:
         "R": load_symbol("Device", "R"),
         "C": load_symbol("Device", "C"),
         "CPOL": load_symbol("Device", "C_Polarized"),
+        "LED": load_symbol("Device", "LED"),
         "CONN2": load_symbol("Connector_Generic", "Conn_01x02"),
         "CONN3": load_symbol("Connector_Generic", "Conn_01x03"),
         "CONN2X3": load_symbol("Connector_Generic", "Conn_02x03_Odd_Even"),
@@ -442,11 +443,11 @@ class Schematic:
 \t(uuid "{self.root_uuid}")
 \t(paper "A3")
 \t(title_block
-\t\t(title "ESP32-C6 Zigbee LED controller: 2 PWM + 1 ARGB")
+\t\t(title "ESP32-C6 Zigbee LED controller: 2 Dimmable + 1 ARGB")
 \t\t(date "2026-08-27")
 \t\t(rev "0.1")
 \t\t(company "VlasovLabTech")
-\t\t(comment 1 "12 V input; two 3 A low-side PWM channels; one experimental 3.3 V ARGB DATA")
+\t\t(comment 1 "12 V input; EP1/EP2 3 A dimmable outputs; EP3 experimental 3.3 V ARGB DATA")
 \t\t(comment 2 "No fuse, reverse-polarity protection, TVS or test points in revision 0.1")
 \t)
 \t(lib_symbols
@@ -476,11 +477,11 @@ def vertical_passive(sch: Schematic, key: str, reference: str, value: str, cente
                              ref_at=(center[0] + 3.81, center[1] - 1.27, 0), value_at=(center[0] + 3.81, center[1] + 1.27, 0)))
 
 
-R0603 = "Resistor_SMD:R_0603_1608Metric"
-C0603 = "Capacitor_SMD:C_0603_1608Metric"
-C0805 = "Capacitor_SMD:C_0805_2012Metric"
-C1206 = "Capacitor_SMD:C_1206_3216Metric"
-CPOL_220 = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+R0805_HAND = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+C0805_HAND = "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+C1206_HAND = "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+CPOL_220 = "Capacitor_Tantalum_SMD:CP_EIA-7343-31_Kemet-D_HandSolder"
+LED0805_HAND = "LED_SMD:LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder"
 HEADER_1X2 = "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 HEADER_2X3 = "Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical"
 TB2 = "Zigbee_LED_Controller:TerminalBlock_WJ350_1x02_P3.5mm"
@@ -494,11 +495,11 @@ def add_power_cap(sch: Schematic, cap: Component, rail: str, key: str) -> None:
 
 def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
     sch = Schematic(specs)
-    sch.note("title", "ZIGBEE LED CONTROLLER — ESP32-C6 / 2×PWM / 1×ARGB", 15, 15, 2.0)
+    sch.note("title", "ZIGBEE LED CONTROLLER — ESP32-C6 / 2×DIMMABLE / 1×ARGB", 15, 15, 2.0)
     sch.note("power_head", "1. ПИТАНИЕ 12 В И MINI360 → 3,3 В", 15, 30, 1.4)
     sch.note("esp_head", "2. ESPC6-32-N4 / UART / BOOT", 130, 30, 1.4)
-    sch.note("pwm1_head", "3. PWM-КАНАЛ 1 — ДО 3 А", 275, 30, 1.4)
-    sch.note("pwm2_head", "4. PWM-КАНАЛ 2 — ДО 3 А", 275, 115, 1.4)
+    sch.note("pwm1_head", "3. EP1 / DIMMABLE 1 / GPIO20 — ДО 3 А", 275, 30, 1.4)
+    sch.note("pwm2_head", "4. EP2 / DIMMABLE 2 / GPIO21 — ДО 3 А", 275, 115, 1.4)
     sch.note("buttons_head", "5. ТРИ ВНЕШНИЕ КНОПКИ", 15, 155, 1.4)
     sch.note("argb_head", "6. АДРЕСНАЯ ЛЕНТА 12 В", 145, 215, 1.4)
 
@@ -529,10 +530,12 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
 
     for index, x in enumerate((25, 45, 65), start=1):
         cap = vertical_passive(sch, "CPOL", f"C{index}", "220u/25V" if index < 3 else "220u/25V DNP",
-                               (x, 95), CPOL_220, "12 V bulk capacitor", dnp=index == 3)
+                               (x, 95), CPOL_220,
+                               "KYOCERA AVX 227E, 220 uF 25 V tantalum bulk capacitor; stripe is anode (+)",
+                               dnp=index == 3)
         add_power_cap(sch, cap, "12V", f"bulk_{index}")
-    c4 = vertical_passive(sch, "C", "C4", "10u/25V", (88, 95), C1206, "12 V ceramic bulk bypass")
-    c5 = vertical_passive(sch, "C", "C5", "100n/50V", (105, 95), C0603, "12 V high-frequency bypass")
+    c4 = vertical_passive(sch, "C", "C4", "10u/25V", (88, 95), C1206_HAND, "12 V ceramic bulk bypass")
+    c5 = vertical_passive(sch, "C", "C5", "100n/50V", (105, 95), C0805_HAND, "12 V high-frequency bypass")
     add_power_cap(sch, c4, "12V", "c4")
     add_power_cap(sch, c5, "12V", "c5")
     sch.note("bulk_note", "C1,C2 установлены; C3 — DNP. Защит и test point'ов нет.", 15, 125, 0.95, italic=True)
@@ -550,44 +553,64 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
     for number, key in (("1", "esp_gnd1"), ("28", "esp_gnd28"), ("29", "esp_epad")):
         sch.power(key, "GND", sch.component_pin(esp, number))
 
+    # Keep the production board aligned with the nanoESP32-C6 bench profile:
+    # GPIO18/19 are reserved for its two future On/Off outputs, while this
+    # compact 2-channel board implements Dimmable 1/2 on GPIO20/21 and ARGB on
+    # GPIO22.  This also keeps the load outputs away from strapping/JTAG pins.
     esp_signals = {
-        "3": "ESP_EN", "4": "PWM1_GPIO4", "5": "PWM2_GPIO5", "6": "ARGB_GPIO6",
-        "8": "BTN1_GPIO0", "9": "BTN2_GPIO1", "10": "BOOT_CFG_GPIO8",
-        "15": "BOOT_GPIO9", "24": "UART_RXD0", "25": "UART_TXD0", "27": "BTN3_GPIO2",
+        "3": "ESP_EN", "8": "BTN1_GPIO0", "9": "BTN2_GPIO1",
+        "10": "BOOT_CFG_GPIO8", "15": "BOOT_GPIO9", "18": "EP1_DIMMABLE_GPIO20",
+        "19": "EP2_DIMMABLE_GPIO21", "20": "EP3_ARGB_GPIO22", "24": "UART_RXD0",
+        "25": "UART_TXD0", "27": "BTN3_GPIO2",
     }
     for number, name in esp_signals.items():
         # Net names face away from the module body, keeping the dense 28-pin
         # symbol readable in both KiCad and plotted PDF output.
         rotation = 0 if specs["ESP"].pins[number].x > 0 else 180
         sch.label(f"esp_{number}", name, sch.component_pin(esp, number), rotation=rotation)
-    used_esp = {"1", "2", "3", "4", "5", "6", "8", "9", "10", "15", "24", "25", "27", "28", "29"}
+    used_esp = {"1", "2", "3", "8", "9", "10", "15", "18", "19", "20",
+                "24", "25", "27", "28", "29"}
     for number in specs["ESP"].pins:
         if number not in used_esp:
             sch.no_connect(f"esp_unused_{number}", sch.component_pin(esp, number))
 
     for ref, x in (("C6", 135), ("C7", 150)):
-        cap = vertical_passive(sch, "C", ref, "10u", (x, 70), C0805, "ESP32-C6 local bulk capacitor")
+        cap = vertical_passive(sch, "C", ref, "10u", (x, 70), C0805_HAND, "ESP32-C6 local bulk capacitor")
         add_power_cap(sch, cap, "3V3", ref.lower())
-    c8 = vertical_passive(sch, "C", "C8", "100n", (165, 70), C0603, "ESP32-C6 high-frequency bypass")
+    c8 = vertical_passive(sch, "C", "C8", "100n", (165, 70), C0805_HAND, "ESP32-C6 high-frequency bypass")
     add_power_cap(sch, c8, "3V3", "c8")
 
-    r1 = vertical_passive(sch, "R", "R1", "10k", (260, 55), R0603, "EN pull-up")
+    r1 = vertical_passive(sch, "R", "R1", "10k", (260, 55), R0805_HAND, "EN pull-up")
     sch.power("r1_top", "3V3", sch.component_pin(r1, "1"))
     r1_bottom = sch.component_pin(r1, "2")
     r1_label = (r1_bottom[0], r1_bottom[1] + 5.08)
     sch.wire("r1_en_drop", r1_bottom, r1_label)
     sch.label("r1_en", "ESP_EN", r1_label)
-    c9 = vertical_passive(sch, "C", "C9", "1u", (275, 65), C0603, "EN power-on reset delay capacitor")
+    c9 = vertical_passive(sch, "C", "C9", "1u", (275, 65), C0805_HAND, "EN power-on reset delay capacitor")
     sch.label("c9_en", "ESP_EN", sch.component_pin(c9, "1"))
     sch.power("c9_gnd", "GND", sch.component_pin(c9, "2"))
 
-    r2 = vertical_passive(sch, "R", "R2", "10k", (260, 92), R0603, "GPIO8 boot-configuration pull-up")
+    r2 = vertical_passive(sch, "R", "R2", "10k", (260, 92), R0805_HAND, "GPIO8 boot-configuration pull-up")
     sch.power("r2_top", "3V3", sch.component_pin(r2, "1"))
     r2_bottom = sch.component_pin(r2, "2")
     r2_label = (r2_bottom[0], r2_bottom[1] + 5.08)
     sch.wire("r2_gpio8_drop", r2_bottom, r2_label)
     sch.label("r2_gpio8", "BOOT_CFG_GPIO8", r2_label)
-    r3 = vertical_passive(sch, "R", "R3", "10k", (275, 112), R0603, "GPIO9 normal-boot pull-up")
+
+    # Match the ESP32-C6-DevKitC-1 status-LED GPIO while preserving the GPIO8
+    # boot strap. The ordinary LED is active-low: during reset this branch can
+    # only bias GPIO8 toward 3.3 V, never toward the invalid low/low boot state.
+    d1 = horizontal_passive(sch, "LED", "D1", "STATUS", (240, 112), LED0805_HAND,
+                            "Ordinary 0805 status LED on GPIO8, active-low")
+    sch.power("d1_anode_3v3", "3V3", sch.component_pin(d1, "2"))
+    r16 = vertical_passive(sch, "R", "R16", "1k", (240, 128), R0805_HAND,
+                           "GPIO8 status LED current-limiting resistor")
+    sch.wire("status_led_series", sch.component_pin(d1, "1"), sch.component_pin(r16, "1"))
+    sch.label("r16_gpio8", "BOOT_CFG_GPIO8", sch.component_pin(r16, "2"))
+    sch.note("status_led_note", "D1: обычный LED на GPIO8, активный 0; R16 = 1 кОм.", 225, 145, 0.85,
+             italic=True)
+
+    r3 = vertical_passive(sch, "R", "R3", "10k", (275, 112), R0805_HAND, "GPIO9 normal-boot pull-up")
     sch.power("r3_top", "3V3", sch.component_pin(r3, "1"))
     r3_bottom = sch.component_pin(r3, "2")
     r3_label = (r3_bottom[0], r3_bottom[1] + 5.08)
@@ -618,31 +641,32 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
                                  description="External normally-open dry-contact button header"))
         sch.label(f"{jref}_signal", net, sch.component_pin(conn, "1"), rotation=180)
         sch.power(f"{jref}_gnd", "GND", sch.component_pin(conn, "2"))
-        pull = vertical_passive(sch, "R", rref, "10k", (70, y), R0603, f"{value} pull-up")
+        pull = vertical_passive(sch, "R", rref, "10k", (70, y), R0805_HAND, f"{value} pull-up")
         sch.power(f"{rref}_top", "3V3", sch.component_pin(pull, "1"))
         pull_bottom = sch.component_pin(pull, "2")
         pull_label = (pull_bottom[0], pull_bottom[1] + 5.08)
         sch.wire(f"{rref}_signal_drop", pull_bottom, pull_label)
         sch.label(f"{rref}_signal", net, pull_label)
-    sch.note("button_note", "Кнопки замыкают GPIO на GND; дребезг обрабатывается программно.", 15, 250, 0.95, italic=True)
+    sch.note("button_note", "BTN1/GPIO0→EP1; BTN2/GPIO1→EP2; BTN3/GPIO2→EP3. Кнопки замыкают GPIO на GND.", 15, 250, 0.95, italic=True)
 
     def add_pwm_channel(channel: int, y: float, input_ref: str, pulldown_ref: str, driver_ref: str,
                         c100_ref: str, c1u_ref: str, gate_ref: str, gate_pd_ref: str,
                         mosfet_ref: str, connector_ref: str) -> None:
-        gpio_net = f"PWM{channel}_GPIO{3 + channel}"
+        gpio_number = {1: 20, 2: 21}[channel]
+        gpio_net = f"EP{channel}_DIMMABLE_GPIO{gpio_number}"
         drv_in = f"DRV{channel}_IN"
         gate_net = f"GATE{channel}"
         switched = f"PWM{channel}_SW"
 
-        r_in = horizontal_passive(sch, "R", input_ref, "100R", (292, y), R0603, "GPIO-to-driver series resistor")
+        r_in = horizontal_passive(sch, "R", input_ref, "100R", (292, y), R0805_HAND, "GPIO-to-driver series resistor")
         sch.label(f"{input_ref}_gpio", gpio_net, sch.component_pin(r_in, "1"), rotation=180)
         sch.label(f"{input_ref}_drv", drv_in, sch.component_pin(r_in, "2"))
-        r_pd = vertical_passive(sch, "R", pulldown_ref, "10k", (305, y + 20), R0603, "Driver input pull-down")
+        r_pd = vertical_passive(sch, "R", pulldown_ref, "10k", (305, y + 20), R0805_HAND, "Driver input pull-down")
         sch.label(f"{pulldown_ref}_top", drv_in, sch.component_pin(r_pd, "1"))
         sch.power(f"{pulldown_ref}_gnd", "GND", sch.component_pin(r_pd, "2"))
 
         drv = sch.add(Component("UCC", driver_ref, "UCC27517DBVR", 325, y,
-                                footprint="Package_TO_SOT_SMD:SOT-23-5",
+                                footprint="Package_TO_SOT_SMD:SOT-23-5_HandSoldering",
                                 datasheet="https://www.ti.com/lit/ds/symlink/ucc27517.pdf",
                                 properties={"MPN": "UCC27517DBVR", "Manufacturer": "Texas Instruments"},
                                 description="4 A low-side gate driver, SOT-23-5"))
@@ -651,20 +675,20 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
         sch.power(f"{driver_ref}_vdd", "12V", sch.component_pin(drv, "5"))
         sch.power(f"{driver_ref}_gnd", "GND", sch.component_pin(drv, "2"))
 
-        c100 = vertical_passive(sch, "C", c100_ref, "100n", (316, y + 27), C0603, "UCC27517 local ceramic bypass")
-        c1u = vertical_passive(sch, "C", c1u_ref, "1u", (336, y + 27), C0805, "UCC27517 local bulk bypass")
+        c100 = vertical_passive(sch, "C", c100_ref, "100n", (316, y + 27), C0805_HAND, "UCC27517 local ceramic bypass")
+        c1u = vertical_passive(sch, "C", c1u_ref, "1u", (336, y + 27), C0805_HAND, "UCC27517 local bulk bypass")
         add_power_cap(sch, c100, "12V", c100_ref.lower())
         add_power_cap(sch, c1u, "12V", c1u_ref.lower())
 
-        r_gate = horizontal_passive(sch, "R", gate_ref, "10R", (352, y), R0603, "MOSFET gate resistor")
+        r_gate = horizontal_passive(sch, "R", gate_ref, "10R", (352, y), R0805_HAND, "MOSFET gate resistor")
         sch.wire(f"{gate_ref}_from_driver", sch.component_pin(drv, "4"), sch.component_pin(r_gate, "1"))
         sch.label(f"{gate_ref}_gate", gate_net, sch.component_pin(r_gate, "2"))
-        r_gate_pd = vertical_passive(sch, "R", gate_pd_ref, "47k", (362, y + 24), R0603, "MOSFET gate-source pull-down")
+        r_gate_pd = vertical_passive(sch, "R", gate_pd_ref, "47k", (362, y + 24), R0805_HAND, "MOSFET gate-source pull-down")
         sch.label(f"{gate_pd_ref}_top", gate_net, sch.component_pin(r_gate_pd, "1"))
         sch.power(f"{gate_pd_ref}_gnd", "GND", sch.component_pin(r_gate_pd, "2"))
 
         mosfet = sch.add(Component("MOSFET", mosfet_ref, "BSC014N04LS", 378, y,
-                                   footprint="Package_SON:Infineon_PG-TDSON-8_6.15x5.15mm",
+                                   footprint="Zigbee_LED_Controller:Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8",
                                    datasheet="https://www.infineon.com/assets/row/public/documents/24/49/infineon-bsc014n04ls-datasheet-en.pdf",
                                    properties={"MPN": "BSC014N04LSATMA1", "Manufacturer": "Infineon",
                                                "BOM Comments": "Pending confirmation against marking on received package"},
@@ -673,11 +697,11 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
         sch.power(f"{mosfet_ref}_source", "GND", sch.component_pin(mosfet, "1"))
         sch.label(f"{mosfet_ref}_drain", switched, sch.component_pin(mosfet, "5"))
 
-        conn = sch.add(Component("CONN2", connector_ref, f"PWM{channel} OUT", 405, y,
+        conn = sch.add(Component("CONN2", connector_ref, f"EP{channel} DIMMABLE OUT", 405, y,
                                  footprint=TB2,
                                  properties={"MPN": "WJ350-3.5-02P-14-00A", "Manufacturer": "Cixi Wanjie",
                                              "BOM Comments": "Catalog rating 10 A"},
-                                 description=f"PWM channel {channel} output terminal"))
+                                 description=f"Endpoint {channel} dimmable PWM output terminal"))
         sch.power(f"{connector_ref}_12v", "12V", sch.component_pin(conn, "1"))
         sch.label(f"{connector_ref}_sw", switched, sch.component_pin(conn, "2"), rotation=180)
 
@@ -685,10 +709,10 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
     add_pwm_channel(2, 140, "R11", "R12", "U4", "C12", "C13", "R13", "R14", "Q2", "J4")
 
     # Experimental direct 3.3 V data output for a three-wire 12 V addressable strip.
-    r15 = horizontal_passive(sch, "R", "R15", "100R", (225, 240), R0603,
+    r15 = horizontal_passive(sch, "R", "R15", "100R", (225, 240), R0805_HAND,
                              "Experimental 3.3 V ARGB data series resistor")
-    sch.label("r15_gpio", "ARGB_GPIO6", sch.component_pin(r15, "1"), rotation=180)
-    j5 = sch.add(Component("CONN3", "J5", "ARGB 12V / DATA / GND", 270, 240, footprint=TB3,
+    sch.label("r15_gpio", "EP3_ARGB_GPIO22", sch.component_pin(r15, "1"), rotation=180)
+    j5 = sch.add(Component("CONN3", "J5", "EP3 ARGB 12V / DATA / GND", 270, 240, footprint=TB3,
                            properties={"MPN": "WJ350-3.5-03P-14-00A", "Manufacturer": "Cixi Wanjie",
                                        "BOM Comments": "DATA level is experimental until tested with the actual 12 V strip"},
                            description="Three-wire 12 V addressable LED strip output"))
@@ -698,7 +722,7 @@ def build_schematic(specs: dict[str, SymbolSpec]) -> Schematic:
     sch.power("j5_gnd", "GND", sch.component_pin(j5, "3"))
     sch.note("argb_warning", "ЭКСПЕРИМЕНТАЛЬНО: DATA = 3,3 В через 100 Ом; подтвердить на фактической ленте.", 145, 265, 1.0, italic=True)
 
-    sch.note("design_note1", "PWM по умолчанию: 25 кГц. Каждый канал до 3 А; вся плата до 7 А.", 275, 215, 0.95)
+    sch.note("design_note1", "EP1=GPIO20, EP2=GPIO21: PWM 25 кГц / 11 бит. EP3 ARGB=GPIO22. Плата: 2×3 А, всего до 7 А.", 275, 215, 0.95)
     sch.note("design_note2", "UCC27517 питаются от 12 В; ESP и вся логика — от 3,3 В.", 275, 225, 0.95)
     sch.note("design_note3", "Q1/Q2: BSC014N04LS — окончательно сверить маркировку перед заказом PCB.", 275, 235, 0.95)
     return sch
@@ -743,6 +767,9 @@ def terminal_footprint(name: str, pins: int) -> str:
   (fp_text reference "REF**" (at {num((pins - 1) * 1.75)} -4.5 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (fp_text value "{name}" (at {num((pins - 1) * 1.75)} 4.5 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_rect (start -1.75 -3.3) (end {num(width - 1.75)} 3.3) (stroke (width 0.15) (type default)) (fill none) (layer "F.SilkS"))
+  (fp_rect (start -1.75 -3.3) (end {num(width - 1.75)} 3.3) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -2 -3.55) (end {num(width - 1.5)} 3.55) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+  (fp_line (start -1.75 -3.3) (end -0.55 -3.3) (stroke (width 0.35) (type default)) (layer "F.SilkS"))
 {chr(10).join(pads)}
 )
 '''
@@ -756,10 +783,61 @@ def mini360_footprint() -> str:
   (fp_text reference "REF**" (at 0 -7.5 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))
   (fp_text value "Mini360_17.9x12_PRELIMINARY" (at 0 7.5 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))
   (fp_rect (start -8.95 -6) (end 8.95 6) (stroke (width 0.15) (type default)) (fill none) (layer "F.SilkS"))
+  (fp_rect (start -8.95 -6) (end 8.95 6) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -9.25 -6.3) (end 9.25 6.3) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+  (fp_text user "IN" (at 0 -5) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.14))))
+  (fp_text user "OUT" (at 0 5) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.14))))
+  (fp_text user "+" (at 6.2 0 90) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.16))))
   (pad "1" thru_hole rect (at 7.65 -4.75) (size 2.2 2.2) (drill 1.1) (layers "*.Cu" "*.Mask"))
   (pad "2" thru_hole circle (at -7.65 -4.75) (size 2.2 2.2) (drill 1.1) (layers "*.Cu" "*.Mask"))
   (pad "3" thru_hole circle (at 7.65 4.75) (size 2.2 2.2) (drill 1.1) (layers "*.Cu" "*.Mask"))
   (pad "4" thru_hole circle (at -7.65 4.75) (size 2.2 2.2) (drill 1.1) (layers "*.Cu" "*.Mask"))
+)
+'''
+
+
+def tdson_footprint() -> str:
+    """Hand-solder-friendly BSC014N04LS footprint with physical pins 1..8.
+
+    KiCad's stock Infineon PG-TDSON footprint merges every drain lead into pad
+    number 5.  The schematic intentionally exposes physical drain pins 5..8,
+    so this project footprint keeps those lead numbers while retaining a large
+    central drain pad numbered 5.
+    """
+    return '''(footprint "Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8" (version 20240108) (generator pcbnew)
+  (layer "F.Cu")
+  (descr "BSC014N04LS PG-TDSON-8 hand-solder-friendly; physical pins 1-8 retained")
+  (tags "Infineon OptiMOS PG-TDSON-8 hand solder")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -3.8) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.14))))
+  (fp_text value "BSC014N04LS" (at 0 3.8) (layer "F.Fab") (effects (font (size 0.9 0.9) (thickness 0.14))))
+  (fp_line (start -3 -2.68) (end 3 -2.68) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
+  (fp_line (start -3 2.68) (end 3 2.68) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
+  (fp_circle (center -4.15 -1.905) (end -3.8 -1.905) (stroke (width 0.22) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -3.075 -2.575) (end 3.075 2.575) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))
+  (fp_rect (start -4.35 -2.95) (end 4.15 2.95) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))
+  (pad "1" smd roundrect (at -3.2 -1.905) (size 1.9 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "2" smd roundrect (at -3.2 -0.635) (size 1.9 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "3" smd roundrect (at -3.2 0.635) (size 1.9 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "4" smd roundrect (at -3.2 1.905) (size 1.9 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "5" smd rect (at 0.675 0) (size 4.5 4.7) (layers "F.Cu" "F.Mask"))
+  (pad "5" smd roundrect (at 3.2 1.905) (size 1.5 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "6" smd roundrect (at 3.2 0.635) (size 1.5 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "7" smd roundrect (at 3.2 -0.635) (size 1.5 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "8" smd roundrect (at 3.2 -1.905) (size 1.5 0.8) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.2))
+  (pad "" smd rect (at -0.8 -1.725) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at -0.8 -0.575) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at -0.8 0.575) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at -0.8 1.725) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 0.425 -1.725) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 0.425 -0.575) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 0.425 0.575) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 0.425 1.725) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 1.625 -1.725) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 1.625 -0.575) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 1.625 0.575) (size 0.9 0.9) (layers "F.Paste"))
+  (pad "" smd rect (at 1.625 1.725) (size 0.9 0.9) (layers "F.Paste"))
+  (model "${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/Infineon_PG-TDSON-8_6.15x5.15mm.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )
 '''
 
@@ -772,7 +850,14 @@ def esp_footprint() -> str:
              '  (fp_text reference "REF**" (at 0 -17.05) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
              '  (fp_text value "ESPC6-32-N4" (at 0 12) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))',
              '  (fp_text user "ANTENNA KEEPOUT" (at 0 -12.75) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
-             '  (fp_rect (start -9 -15.75) (end 9 9.75) (stroke (width 0.12) (type default)) (fill none) (layer "F.SilkS"))']
+             '  (fp_line (start -9 -15.75) (end 9 -15.75) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
+             '  (fp_line (start -9 -15.75) (end -9 -9.75) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
+             '  (fp_line (start 9 -15.75) (end 9 -9.75) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
+             '  (fp_line (start -9 -9.75) (end 9 -9.75) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
+             '  (fp_line (start -9 9.75) (end 9 9.75) (stroke (width 0.12) (type default)) (layer "F.SilkS"))',
+             '  (fp_rect (start -9 -15.75) (end 9 9.75) (stroke (width 0.1) (type default)) (fill none) (layer "F.Fab"))',
+             '  (fp_rect (start -9.25 -16) (end 9.25 10) (stroke (width 0.05) (type default)) (fill none) (layer "F.CrtYd"))',
+             '  (fp_circle (center -7.6 -7.1) (end -7.25 -7.1) (stroke (width 0.25) (type default)) (fill none) (layer "F.SilkS"))']
     for index in range(14):
         y = -8.26 + index * 1.27
         lines.append(f'  (pad "{index + 1}" smd rect (at -8.75 {num(y)}) (size 1.5 0.9) (layers "F.Cu" "F.Paste" "F.Mask"))')
@@ -801,6 +886,8 @@ def write_footprints(output_dir: Path) -> None:
     (library / "TerminalBlock_WJ350_1x03_P3.5mm.kicad_mod").write_text(
         terminal_footprint("TerminalBlock_WJ350_1x03_P3.5mm", 3), encoding="utf-8", newline="\n")
     (library / "Mini360_17.9x12_PRELIMINARY.kicad_mod").write_text(mini360_footprint(), encoding="utf-8", newline="\n")
+    (library / "Infineon_PG-TDSON-8_6.15x5.15mm_HandSolder_Pins1-8.kicad_mod").write_text(
+        tdson_footprint(), encoding="utf-8", newline="\n")
     (library / "ESP32-C6-WROOM-1_DOIT_ESPC6-32.kicad_mod").write_text(esp_footprint(), encoding="utf-8", newline="\n")
 
 
@@ -820,10 +907,17 @@ def write_readme(path: Path) -> None:
 Редактируемая однолистовая принципиальная схема контроллера освещения на ESP32-C6:
 
 - модуль DOIT ESPC6-32-N4 с питанием 3,3 В от Mini360;
-- два low-side ШИМ-канала до 3 А на UCC27517DBVR и BSC014N04LS;
-- один трёхпроводный выход адресной ленты 12 В;
-- три отдельных двухконтактных разъёма внешних кнопок 2,54 мм;
+- EP1: low-side Dimmable 1 до 3 А на UCC27517DBVR и BSC014N04LS, GPIO20;
+- EP2: low-side Dimmable 2 до 3 А на UCC27517DBVR и BSC014N04LS, GPIO21;
+- EP3: трёхпроводный выход адресной ленты 12 В, DATA = GPIO22;
+- обычный индикаторный LED D1 на GPIO8, активный низким уровнем, через R16 = 1 кОм;
+- три отдельных двухконтактных разъёма внешних кнопок 2,54 мм:
+  BTN1/GPIO0 → EP1, BTN2/GPIO1 → EP2, BTN3/GPIO2 → EP3;
 - непаяный разъём UART-программатора 2×3 с шагом 2,54 мм.
+- все мелкие SMD-резисторы и конденсаторы выполнены в 0805 HandSolder;
+  C4 остаётся 1206 HandSolder, UCC27517 — SOT-23-5 HandSoldering;
+- C1 и C2 — танталовые KYOCERA AVX `227E` 220 мкФ / 25 В в корпусе 7343 HandSolder;
+  C3 — такое же резервное место DNP. Полоса на корпусе обозначает анод (+).
 
 Зафиксированные оговорки:
 
@@ -833,6 +927,14 @@ def write_readme(path: Path) -> None:
 - посадочное место DOIT основано на официальном land pattern ESP32-C6-WROOM-1 и требует физической сверки;
 - геометрию корпуса клеммников WJ350 надо сверить до PCB;
 - в ревизии 0.1 намеренно нет предохранителя, защиты от переполюсовки, TVS и test point'ов.
+
+GPIO18 и GPIO19 зарезервированы под два будущих On/Off-канала расширенной платы.
+На текущей компактной плате кнопки выведены только на GPIO0, GPIO1 и GPIO2;
+дополнительные кнопки профиля отладочной платы на GPIO3 и GPIO10 не установлены.
+Сервисная функция сопряжения использует BOOT/GPIO9.
+GPIO8 имеет единое назначение status LED, но разную аппаратную реализацию:
+на целевой PCB это обычный active-low LED, на nanoESP32-C6 — адресный WS2812;
+прошивка должна выбирать соответствующий backend платы.
 
 Назначение J2: 1 GND, 2 3V3, 3 ESP_TX, 4 ESP_RX, 5 BOOT/GPIO9, 6 EN/RESET.
 При подключении USB–UART его RX идёт к J2.3, TX — к J2.4.

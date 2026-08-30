@@ -37,6 +37,9 @@ Desktop.ini
 
 # KiCad local state, caches, and backups (design sources remain tracked)
 *-backups/
+hardware/**/analysis/
+hardware/**/*.rpt
+hardware/**/preview/pcb_*
 *.kicad_prl
 *.kicad_sch-bak
 *.kicad_pcb-bak

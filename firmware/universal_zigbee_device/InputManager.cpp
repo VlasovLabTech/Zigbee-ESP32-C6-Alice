@@ -3,7 +3,7 @@
 namespace zd {
 
 void InputManager::begin() {
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
   const uint32_t now = millis();
   for (uint8_t index = 0; index < kLocalButtonCount; ++index) {
     pinMode(kLocalButtonGpios[index], INPUT_PULLUP);
@@ -20,10 +20,9 @@ void InputManager::begin() {
   serviceButton_.stablePressed = servicePressed;
   serviceButton_.rawChangedAt = now;
   serviceButton_.pressedAt = now;
-  Serial.printf("[input] Local keys=%u,%u,%u,%u,%u to GND; service=BOOT/GPIO%u hold %lu ms\n",
+  Serial.printf("[input] Local keys=%u,%u,%u to GND; service=BOOT/GPIO%u hold %lu ms then release\n",
                 kLocalButtonGpios[0], kLocalButtonGpios[1],
-                kLocalButtonGpios[2], kLocalButtonGpios[3],
-                kLocalButtonGpios[4], kServiceButtonGpio,
+                kLocalButtonGpios[2], kServiceButtonGpio,
                 static_cast<unsigned long>(kServiceHoldMs));
 #else
   Serial.println("[input] Physical buttons disabled by diagnostic backend");
@@ -32,7 +31,7 @@ void InputManager::begin() {
 
 bool InputManager::poll(InputEvent &event) {
   event = {};
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
   const uint32_t now = millis();
   for (uint8_t index = 0; index < kLocalButtonCount; ++index) {
     bool pressed = false;
@@ -51,19 +50,24 @@ bool InputManager::poll(InputEvent &event) {
   updateDebounced(kServiceButtonGpio, serviceButton_, now, servicePressed,
                   serviceReleased);
   if (serviceReleased) {
+    if (serviceButton_.longActionFired) {
+      serviceButton_.longActionFired = false;
+      event.type = InputEventType::ZigbeeCommissioningReset;
+      return true;
+    }
     serviceButton_.longActionFired = false;
   }
   if (serviceButton_.stablePressed && !serviceButton_.longActionFired &&
       now - serviceButton_.pressedAt >= kServiceHoldMs) {
     serviceButton_.longActionFired = true;
-    event.type = InputEventType::ZigbeeCommissioningReset;
+    event.type = InputEventType::ZigbeeCommissioningResetArmed;
     return true;
   }
 #endif
   return false;
 }
 
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
 bool InputManager::updateDebounced(uint8_t gpio, ButtonState &state,
                                    uint32_t now, bool &pressed,
                                    bool &released) {

@@ -30,11 +30,11 @@ jobs:
             partition: zigbee
             zigbee_mode: ed
             extra_flags: ""
-          - name: universal-large
+          - name: universal-compact-pcb
             sketch: firmware/universal_zigbee_device
             partition: zigbee
             zigbee_mode: ed
-            extra_flags: -DZD_PROFILE=2
+            extra_flags: -DZD_OUTPUT_BACKEND=3
 
     steps:
       - name: Получение исходников

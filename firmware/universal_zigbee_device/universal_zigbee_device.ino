@@ -18,14 +18,13 @@
 #include "InputManager.h"
 #include "OutputManager.h"
 #include "StateStore.h"
+#include "StatusIndicator.h"
 
 namespace {
 
 enum class CommandType : uint8_t {
-  OnOff,
   Dimmable,
   Rgb,
-  IdentifyOnOff,
   IdentifyDimmable,
   IdentifyRgb,
 };
@@ -51,6 +50,7 @@ zd::DeviceState deviceState;
 zd::StateStore stateStore;
 zd::InputManager inputManager;
 zd::OutputManager outputManager;
+zd::StatusIndicator statusIndicator;
 String serialCommand;
 bool serialLineOverflow = false;
 uint32_t rejectedSerialCommandCount = 0;
@@ -59,36 +59,15 @@ bool saveRequested = false;
 bool statusRequested = false;
 bool rebootRequested = false;
 
-#if ZD_PROFILE == ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
-ZigbeeLight onOffLights[zd::kOnOffCount] = {
-    ZigbeeLight(zd::kOnOffEndpointFirst),
-    ZigbeeLight(zd::kOnOffEndpointFirst + 1)};
 ZigbeeDimmableLight dimmableLights[zd::kDimmableCount] = {
     ZigbeeDimmableLight(zd::kDimmableEndpointFirst),
     ZigbeeDimmableLight(zd::kDimmableEndpointFirst + 1)};
-#else
-ZigbeeLight onOffLights[zd::kOnOffCount] = {
-    ZigbeeLight(zd::kOnOffEndpointFirst),
-    ZigbeeLight(zd::kOnOffEndpointFirst + 1),
-    ZigbeeLight(zd::kOnOffEndpointFirst + 2),
-    ZigbeeLight(zd::kOnOffEndpointFirst + 3),
-    ZigbeeLight(zd::kOnOffEndpointFirst + 4)};
-ZigbeeDimmableLight dimmableLights[zd::kDimmableCount] = {
-    ZigbeeDimmableLight(zd::kDimmableEndpointFirst),
-    ZigbeeDimmableLight(zd::kDimmableEndpointFirst + 1),
-    ZigbeeDimmableLight(zd::kDimmableEndpointFirst + 2),
-    ZigbeeDimmableLight(zd::kDimmableEndpointFirst + 3)};
-#endif
 ZigbeeColorDimmableLight rgbLight(zd::kRgbEndpoint);
 
 void enqueue(const DeviceCommand &command) {
   if (commandQueue == nullptr || xQueueSend(commandQueue, &command, 0) != pdTRUE) {
     droppedCommandCount.fetch_add(1, std::memory_order_relaxed);
   }
-}
-
-void enqueueOnOff(uint8_t index, bool state) {
-  enqueue({CommandType::OnOff, index, state, 0, 0, 0, 0, 0});
 }
 
 void enqueueDimmable(uint8_t index, bool state, uint8_t level) {
@@ -104,43 +83,13 @@ void enqueueIdentify(CommandType type, uint8_t index, uint16_t seconds) {
   enqueue({type, index, false, 0, 0, 0, 0, seconds});
 }
 
-void onOff0(bool state) { enqueueOnOff(0, state); }
-void onOff1(bool state) { enqueueOnOff(1, state); }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
-void onOff2(bool state) { enqueueOnOff(2, state); }
-void onOff3(bool state) { enqueueOnOff(3, state); }
-void onOff4(bool state) { enqueueOnOff(4, state); }
-#endif
-
 void dimmable0(bool state, uint8_t level) { enqueueDimmable(0, state, level); }
 void dimmable1(bool state, uint8_t level) { enqueueDimmable(1, state, level); }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
-void dimmable2(bool state, uint8_t level) { enqueueDimmable(2, state, level); }
-void dimmable3(bool state, uint8_t level) { enqueueDimmable(3, state, level); }
-#endif
 
 void rgbChanged(bool state, uint8_t red, uint8_t green, uint8_t blue,
                 uint8_t level) {
   enqueueRgb(state, red, green, blue, level);
 }
-
-void identifyOnOff0(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyOnOff, 0, seconds);
-}
-void identifyOnOff1(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyOnOff, 1, seconds);
-}
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
-void identifyOnOff2(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyOnOff, 2, seconds);
-}
-void identifyOnOff3(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyOnOff, 3, seconds);
-}
-void identifyOnOff4(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyOnOff, 4, seconds);
-}
-#endif
 
 void identifyDimmable0(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyDimmable, 0, seconds);
@@ -148,50 +97,18 @@ void identifyDimmable0(uint16_t seconds) {
 void identifyDimmable1(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyDimmable, 1, seconds);
 }
-#if ZD_PROFILE == ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB
-void identifyDimmable2(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyDimmable, 2, seconds);
-}
-void identifyDimmable3(uint16_t seconds) {
-  enqueueIdentify(CommandType::IdentifyDimmable, 3, seconds);
-}
-#endif
 
 void identifyRgb(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyRgb, 0, seconds);
 }
 
 bool configureEndpoints() {
-#if ZD_PROFILE == ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
-  void (*onOffCallbacks[zd::kOnOffCount])(bool) = {onOff0, onOff1};
-  void (*onOffIdentifyCallbacks[zd::kOnOffCount])(uint16_t) = {
-      identifyOnOff0, identifyOnOff1};
   void (*dimmableCallbacks[zd::kDimmableCount])(bool, uint8_t) = {
       dimmable0, dimmable1};
   void (*dimmableIdentifyCallbacks[zd::kDimmableCount])(uint16_t) = {
       identifyDimmable0, identifyDimmable1};
-#else
-  void (*onOffCallbacks[zd::kOnOffCount])(bool) = {
-      onOff0, onOff1, onOff2, onOff3, onOff4};
-  void (*onOffIdentifyCallbacks[zd::kOnOffCount])(uint16_t) = {
-      identifyOnOff0, identifyOnOff1, identifyOnOff2, identifyOnOff3,
-      identifyOnOff4};
-  void (*dimmableCallbacks[zd::kDimmableCount])(bool, uint8_t) = {
-      dimmable0, dimmable1, dimmable2, dimmable3};
-  void (*dimmableIdentifyCallbacks[zd::kDimmableCount])(uint16_t) = {
-      identifyDimmable0, identifyDimmable1, identifyDimmable2,
-      identifyDimmable3};
-#endif
 
   bool configured = true;
-  for (uint8_t index = 0; index < zd::kOnOffCount; ++index) {
-    configured &=
-        onOffLights[index].setManufacturerAndModel(zd::kManufacturer, zd::kModel);
-    onOffLights[index].onLightChange(onOffCallbacks[index]);
-    onOffLights[index].onIdentify(onOffIdentifyCallbacks[index]);
-    configured &= Zigbee.addEndpoint(&onOffLights[index]);
-  }
-
   for (uint8_t index = 0; index < zd::kDimmableCount; ++index) {
     configured &= dimmableLights[index].setManufacturerAndModel(
         zd::kManufacturer, zd::kModel);
@@ -211,9 +128,6 @@ bool configureEndpoints() {
 
 bool synchronizeZigbeeAttributes() {
   bool synchronized = true;
-  for (uint8_t index = 0; index < zd::kOnOffCount; ++index) {
-    synchronized &= onOffLights[index].setLight(deviceState.onOff[index]);
-  }
   for (uint8_t index = 0; index < zd::kDimmableCount; ++index) {
     synchronized &= dimmableLights[index].setLight(
         deviceState.dimmableOn[index], deviceState.dimmableLevel[index]);
@@ -226,18 +140,6 @@ bool synchronizeZigbeeAttributes() {
 
 void processCommand(const DeviceCommand &command) {
   switch (command.type) {
-    case CommandType::OnOff: {
-      if (command.index >= zd::kOnOffCount) {
-        return;
-      }
-      const bool changed = deviceState.onOff[command.index] != command.state;
-      deviceState.onOff[command.index] = command.state;
-      outputManager.applyOnOff(command.index, command.state);
-      if (changed) {
-        stateStore.markDirty(zd::kOnOffSaveDelayMs);
-      }
-      break;
-    }
     case CommandType::Dimmable: {
       if (command.index >= zd::kDimmableCount) {
         return;
@@ -270,10 +172,6 @@ void processCommand(const DeviceCommand &command) {
       }
       break;
     }
-    case CommandType::IdentifyOnOff:
-      outputManager.identify(zd::ChannelType::OnOff, command.index,
-                             command.identifySeconds, deviceState);
-      break;
     case CommandType::IdentifyDimmable:
       outputManager.identify(zd::ChannelType::Dimmable, command.index,
                              command.identifySeconds, deviceState);
@@ -287,10 +185,6 @@ void processCommand(const DeviceCommand &command) {
 
 void recoverControlStateFromEndpoints() {
   Serial.println("[queue] WARNING: recovering latest control state from endpoint attributes");
-  for (uint8_t index = 0; index < zd::kOnOffCount; ++index) {
-    processCommand({CommandType::OnOff, index, onOffLights[index].getLightState(),
-                    0, 0, 0, 0, 0});
-  }
   for (uint8_t index = 0; index < zd::kDimmableCount; ++index) {
     processCommand({CommandType::Dimmable, index,
                     dimmableLights[index].getLightState(),
@@ -306,7 +200,7 @@ void printStatus() {
   Serial.println("[status] -----");
   Serial.printf("[status] firmware=%s model=%s\n", zd::kFirmwareVersion, zd::kModel);
   Serial.printf("[status] profile=%s; endpoints=%u..%u\n", zd::kProfileName,
-                static_cast<unsigned>(zd::kOnOffEndpointFirst),
+                static_cast<unsigned>(zd::kFirstEndpoint),
                 static_cast<unsigned>(zd::kLastEndpoint));
   Serial.printf("[status] zigbee=%s state_dirty=%s snapshot_available=%s\n",
                 Zigbee.connected() ? "connected" : "not-connected",
@@ -324,11 +218,6 @@ void printStatus() {
   Serial.printf("[status] queue_recoveries=%lu serial_rejected=%lu\n",
                 static_cast<unsigned long>(queueRecoveryCount),
                 static_cast<unsigned long>(rejectedSerialCommandCount));
-  for (uint8_t index = 0; index < zd::kOnOffCount; ++index) {
-    Serial.printf("[status] endpoint=%u On/Off=%s\n",
-                  zd::kOnOffEndpointFirst + index,
-                  deviceState.onOff[index] ? "ON" : "OFF");
-  }
   for (uint8_t index = 0; index < zd::kDimmableCount; ++index) {
     Serial.printf("[status] endpoint=%u Dimmable=%s level=%u\n",
                   zd::kDimmableEndpointFirst + index,
@@ -346,7 +235,6 @@ void printHelp() {
   Serial.println("[serial]   help | status | save-now | reboot | all-off");
   Serial.printf("[serial]   key <1..%u>  (simulate a local short press)\n",
                 zd::kLocalButtonCount);
-  Serial.printf("[serial]   set onoff <1..%u> <on|off>\n", zd::kOnOffCount);
   Serial.printf("[serial]   set dim <1..%u> <on|off> <0..255>\n",
                 zd::kDimmableCount);
   Serial.println("[serial]   set rgb <on|off> <r> <g> <b> <level>, values 0..255");
@@ -386,19 +274,6 @@ bool processSetCommand() {
   const char *type = strtok_r(nullptr, " ", &context);
   if (verb == nullptr || type == nullptr || strcasecmp(verb, "set") != 0) {
     return false;
-  }
-
-  if (strcasecmp(type, "onoff") == 0) {
-    uint8_t channel = 0;
-    bool state = false;
-    const char *channelText = strtok_r(nullptr, " ", &context);
-    const char *stateText = strtok_r(nullptr, " ", &context);
-    if (!parseByte(channelText, channel) || channel < 1 ||
-        channel > zd::kOnOffCount || stateText == nullptr ||
-        !parseState(stateText, state) || strtok_r(nullptr, " ", &context) != nullptr) {
-      return false;
-    }
-    return onOffLights[channel - 1].setLight(state);
   }
 
   if (strcasecmp(type, "dim") == 0) {
@@ -442,9 +317,6 @@ bool processSetCommand() {
 
 bool turnAllOff() {
   bool success = true;
-  for (ZigbeeLight &light : onOffLights) {
-    success &= light.setLight(false);
-  }
   for (ZigbeeDimmableLight &light : dimmableLights) {
     success &= light.setLightState(false);
   }
@@ -458,11 +330,6 @@ bool toggleLocalChannel(uint8_t channel) {
   }
 
   uint8_t index = channel - 1;
-  if (index < zd::kOnOffCount) {
-    return onOffLights[index].setLight(!deviceState.onOff[index]);
-  }
-
-  index -= zd::kOnOffCount;
   if (index < zd::kDimmableCount) {
     return dimmableLights[index].setLight(
         !deviceState.dimmableOn[index], deviceState.dimmableLevel[index]);
@@ -502,8 +369,13 @@ void serviceInputs() {
     return;
   }
 
+  if (event.type == zd::InputEventType::ZigbeeCommissioningResetArmed) {
+    Serial.println("[input] Service key armed; release BOOT to clear Zigbee network");
+    return;
+  }
+
   if (event.type == zd::InputEventType::ZigbeeCommissioningReset) {
-    Serial.println("[input] Service key held: clearing Zigbee network and entering commissioning");
+    Serial.println("[input] Service key released: clearing Zigbee network and entering commissioning");
     if (stateStore.isDirty()) {
       stateStore.saveNow(deviceState);
     }
@@ -611,6 +483,8 @@ void setup() {
                 static_cast<unsigned>(serialRxBuffer));
   Serial.println("[boot] Zigbee End Device; Wi-Fi and Bluetooth are not initialized");
 
+  statusIndicator.begin();
+  statusIndicator.showStartupPattern();
   outputManager.beginSafe();
   inputManager.begin();
   stateStore.begin(deviceState);
@@ -630,7 +504,7 @@ void setup() {
   }
   Serial.printf("[zigbee] Registered %u endpoints (%u..%u); starting stack\n",
                 static_cast<unsigned>(zd::kChannelCount),
-                static_cast<unsigned>(zd::kOnOffEndpointFirst),
+                static_cast<unsigned>(zd::kFirstEndpoint),
                 static_cast<unsigned>(zd::kLastEndpoint));
   if (!Zigbee.begin()) {
     Serial.println("[zigbee] ERROR: stack failed to start; rebooting");
@@ -650,8 +524,7 @@ void setup() {
   Serial.println("[boot] Main loop watchdog enabled");
   printHelp();
 
-#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6 && \
-    ZD_DEBUG_STARTUP_PURPLE == 1
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO && ZD_DEBUG_STARTUP_PURPLE == 1
   // Apply any callback commands created by initial Zigbee synchronization
   // first, then override only the physical strip. DeviceState and NVS remain
   // untouched, so removing this temporary bench mode cannot corrupt settings.

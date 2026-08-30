@@ -2,7 +2,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$Port,
 
-    [ValidateSet('smoke', 'mvp', 'universal', 'universal-large')]
+    [ValidateSet('smoke', 'mvp', 'universal', 'universal-pcb')]
     [string]$Target = 'mvp'
 )
 

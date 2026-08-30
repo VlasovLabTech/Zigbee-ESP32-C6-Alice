@@ -2,13 +2,9 @@
 
 // This is the only file that an ordinary user should edit.
 
-#ifndef ZD_PROFILE
-#define ZD_PROFILE ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
-#endif
-
-// The nanoESP32-C6 V1.0/V1711 GPIO backend drives four 3.3 V logic outputs and
-// one WS2812-compatible addressable RGB DATA output. It also enables five
-// active-low local buttons and the on-board BOOT button as the service key.
+// The default development-board backend and the compact-PCB backend use the
+// same outputs (GPIO20/21/22), local buttons (GPIO0/1/2), and service button
+// (BOOT/GPIO9). They differ only in the GPIO8 status LED implementation.
 #ifndef ZD_OUTPUT_BACKEND
 #define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
 #endif
@@ -21,7 +17,9 @@
 
 // TEMPORARY BENCH DEBUG: after boot, light the external strip purple without
 // changing the saved application state. Set to 0 after the strip test.
+#ifndef ZD_DEBUG_STARTUP_PURPLE
 #define ZD_DEBUG_STARTUP_PURPLE 1
+#endif
 
 // Lights return to their last saved state after a normal power cycle.
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST

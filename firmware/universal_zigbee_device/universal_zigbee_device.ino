@@ -15,6 +15,7 @@
 
 #include "DeviceConfig.h"
 #include "DeviceState.h"
+#include "InputManager.h"
 #include "OutputManager.h"
 #include "StateStore.h"
 
@@ -48,6 +49,7 @@ uint32_t recoveredDroppedCommandCount = 0;
 uint32_t queueRecoveryCount = 0;
 zd::DeviceState deviceState;
 zd::StateStore stateStore;
+zd::InputManager inputManager;
 zd::OutputManager outputManager;
 String serialCommand;
 bool serialLineOverflow = false;
@@ -486,6 +488,32 @@ bool processKeyCommand() {
   return toggleLocalChannel(channel);
 }
 
+void serviceInputs() {
+  zd::InputEvent event;
+  if (!inputManager.poll(event)) {
+    return;
+  }
+
+  if (event.type == zd::InputEventType::LocalShortPress) {
+    const bool accepted = toggleLocalChannel(event.channel);
+    Serial.printf("[input] Local key %u: %s\n",
+                  static_cast<unsigned>(event.channel),
+                  accepted ? "accepted" : "ERROR");
+    return;
+  }
+
+  if (event.type == zd::InputEventType::ZigbeeCommissioningReset) {
+    Serial.println("[input] Service key held: clearing Zigbee network and entering commissioning");
+    if (stateStore.isDirty()) {
+      stateStore.saveNow(deviceState);
+    }
+    outputManager.beginSafe();
+    Serial.flush();
+    delay(100);
+    Zigbee.factoryReset();
+  }
+}
+
 void processSerialCommand() {
   serialCommand.trim();
   if (serialCommand.equalsIgnoreCase("help")) {
@@ -584,6 +612,7 @@ void setup() {
   Serial.println("[boot] Zigbee End Device; Wi-Fi and Bluetooth are not initialized");
 
   outputManager.beginSafe();
+  inputManager.begin();
   stateStore.begin(deviceState);
   outputManager.applyAll(deviceState);
 
@@ -603,9 +632,6 @@ void setup() {
                 static_cast<unsigned>(zd::kChannelCount),
                 static_cast<unsigned>(zd::kOnOffEndpointFirst),
                 static_cast<unsigned>(zd::kLastEndpoint));
-  Serial.printf("[input] Reserved %u local keys plus %u service key; GPIO mapping pending\n",
-                static_cast<unsigned>(zd::kLocalButtonCount),
-                static_cast<unsigned>(zd::kServiceButtonCount));
   if (!Zigbee.begin()) {
     Serial.println("[zigbee] ERROR: stack failed to start; rebooting");
     delay(2000);
@@ -627,6 +653,7 @@ void setup() {
 
 void loop() {
   serviceSerial();
+  serviceInputs();
 
   DeviceCommand command = {};
   while (xQueueReceive(commandQueue, &command, 0) == pdTRUE) {

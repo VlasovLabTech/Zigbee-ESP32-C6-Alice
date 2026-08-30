@@ -1,5 +1,15 @@
 # Диагностика
 
+## Сообщение `attribute ID:0x8 is already exists` до `[boot]`
+
+В Arduino-ESP32 3.3.10 конструктор `ZigbeeColorDimmableLight` может повторно
+добавить уже созданный атрибут Color Mode и напечатать одну строку уровня
+`ESP_ZIGBEE_ATTRIBUTE` ещё до запуска `setup()`. Если затем в журнале есть
+`Registered 5 endpoints`, endpoint 5 перечислен как `Color Dimmable Light`, а
+команды RGB принимаются, эта строка не означает отказ прошивки. Ошибка будет
+перепроверена при обновлении Arduino-ESP32; другие Zigbee-ошибки игнорировать
+нельзя.
+
 ## Плата не прошивается
 
 1. Проверьте data-кабель и нужный USB-разъём.

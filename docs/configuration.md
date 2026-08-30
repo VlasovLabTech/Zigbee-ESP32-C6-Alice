@@ -8,7 +8,8 @@
 
 ```cpp
 #define ZD_PROFILE ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
-#define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_DIAGNOSTIC
+#define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#define ZD_ADDRESSABLE_RGB_LED_COUNT 30
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST
 ```
 
@@ -28,9 +29,15 @@
 
 ### `ZD_OUTPUT_BACKEND`
 
-Определяет физическую реализацию выходов. Сейчас безопасно реализован
-`ZD_OUTPUT_BACKEND_DIAGNOSTIC`. Значения для будущих PCB будут добавляться
-только вместе с проверенной схемой выводов.
+Определяет физическую реализацию выходов:
+
+- `ZD_OUTPUT_BACKEND_NANO_ESP32C6` — основной backend GPIO18…GPIO22 и кнопок
+  GPIO0/1/2/3/10 плюс BOOT/GPIO9;
+- `ZD_OUTPUT_BACKEND_DIAGNOSTIC` — не касается внешних GPIO и используется для
+  расширенного экспериментального профиля.
+
+`ZD_ADDRESSABLE_RGB_LED_COUNT` задаёт число адресных светодиодов (1…300),
+которым endpoint 5 передаёт один общий цвет.
 
 ### `ZD_RESTORE_LIGHTS`
 
@@ -57,8 +64,14 @@ PWM-capable выхода и один цифровой DATA-выход адрес
 свой канал, сохраняя установленную яркость или цвет. Отдельный шестой вход
 резервируется для commissioning/factory reset.
 
-До проверки распиновки платы физические GPIO намеренно не назначены. Логику
-короткого нажатия можно проверить командой `key 1`…`key 5`.
+На `nanoESP32-C6 V1.0/V1711` клавиши подключаются между GPIO0, GPIO1, GPIO2,
+GPIO3, GPIO10 и общим GND соответственно. Включены внутренние pull-up и
+неблокирующий debounce. Команда `key 1`…`key 5` сохраняется как программный
+эквивалент короткого нажатия.
+
+Штатная BOOT/GPIO9 используется только как временная сервисная клавиша:
+удержание 5 секунд после нормальной загрузки очищает Zigbee-привязку. Полный
+сброс приложения оставлен отдельной Serial-командой `factory-reset`.
 
 ## Изменение карты каналов
 

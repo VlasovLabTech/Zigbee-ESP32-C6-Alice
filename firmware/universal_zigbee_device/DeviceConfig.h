@@ -6,6 +6,7 @@
 #define ZD_PROFILE_5_ONOFF_4_DIMMABLE_1_ADDRESSABLE_RGB 2
 
 #define ZD_OUTPUT_BACKEND_DIAGNOSTIC 1
+#define ZD_OUTPUT_BACKEND_NANO_ESP32C6 2
 
 #define ZD_RESTORE_LAST 1
 #define ZD_FORCE_OFF 2
@@ -17,8 +18,14 @@
 #error "Unsupported ZD_PROFILE"
 #endif
 
-#if ZD_OUTPUT_BACKEND != ZD_OUTPUT_BACKEND_DIAGNOSTIC
-#error "Only the safe diagnostic output backend is implemented"
+#if ZD_OUTPUT_BACKEND != ZD_OUTPUT_BACKEND_DIAGNOSTIC && \
+    ZD_OUTPUT_BACKEND != ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#error "Unsupported ZD_OUTPUT_BACKEND"
+#endif
+
+#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6 && \
+    ZD_PROFILE != ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
+#error "The nanoESP32-C6 GPIO map supports only the default 2+2+1 profile"
 #endif
 
 #if ZD_RESTORE_LIGHTS != ZD_RESTORE_LAST && ZD_RESTORE_LIGHTS != ZD_FORCE_OFF
@@ -58,6 +65,27 @@ constexpr uint8_t kServiceButtonCount = 1;
 
 constexpr uint8_t kDiagnosticRgbGpio = 8;
 constexpr uint8_t kDiagnosticBrightness = 32;
+
+#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+// Verified against the nanoESP32-C6 v1.0 schematic. GPIO8 is used by the
+// on-board WS2812B, GPIO9 is BOOT, GPIO12/13 are native USB, and GPIO16/17 are
+// connected to the CH343 USB-UART bridge, so none of those are load outputs.
+constexpr uint8_t kOnOffOutputGpios[kOnOffCount] = {18, 19};
+constexpr uint8_t kDimmableOutputGpios[kDimmableCount] = {20, 21};
+constexpr uint8_t kAddressableRgbGpio = 22;
+constexpr uint8_t kLocalButtonGpios[kLocalButtonCount] = {0, 1, 2, 3, 10};
+constexpr uint8_t kServiceButtonGpio = 9;
+constexpr uint32_t kPwmFrequencyHz = 25000;
+constexpr uint8_t kPwmResolutionBits = 11;
+constexpr uint16_t kPwmMaxDuty = (1U << kPwmResolutionBits) - 1U;
+constexpr uint16_t kAddressableRgbLedCount = ZD_ADDRESSABLE_RGB_LED_COUNT;
+constexpr uint32_t kButtonDebounceMs = 30;
+constexpr uint32_t kServiceHoldMs = 5000;
+
+static_assert(kAddressableRgbLedCount >= 1 && kAddressableRgbLedCount <= 300,
+              "ZD_ADDRESSABLE_RGB_LED_COUNT must be 1..300");
+#endif
+
 constexpr size_t kSerialRxBufferSize = 1024;
 constexpr size_t kSerialCommandMaxLength = 120;
 

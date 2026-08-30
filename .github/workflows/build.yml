@@ -61,6 +61,6 @@ jobs:
           fi
           arduino-cli compile \
             --warnings all \
-            --fqbn "esp32:esp32:esp32c6:CDCOnBoot=cdc,CPUFreq=160,FlashFreq=80,FlashMode=qio,FlashSize=16M,PartitionScheme=${{ matrix.partition }},DebugLevel=info,EraseFlash=none,ZigbeeMode=${{ matrix.zigbee_mode }}" \
+            --fqbn "esp32:esp32:esp32c6:CDCOnBoot=default,CPUFreq=160,FlashFreq=80,FlashMode=qio,FlashSize=16M,PartitionScheme=${{ matrix.partition }},DebugLevel=info,EraseFlash=none,ZigbeeMode=${{ matrix.zigbee_mode }}" \
             "${extra[@]}" \
             "${{ matrix.sketch }}"

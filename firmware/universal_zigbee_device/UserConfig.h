@@ -6,13 +6,18 @@
 #define ZD_PROFILE ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
 #endif
 
-// The diagnostic backend touches no external load. It logs every change and
-// mirrors the last command on the nanoESP32-C6 on-board RGB LED.
-#define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_DIAGNOSTIC
+// The nanoESP32-C6 V1.0/V1711 GPIO backend drives four 3.3 V logic outputs and
+// one WS2812-compatible addressable RGB DATA output. It also enables five
+// active-low local buttons and the on-board BOOT button as the service key.
+#ifndef ZD_OUTPUT_BACKEND
+#define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
+#endif
 
-// Physical GPIO assignments are intentionally deferred until the exact board
-// pinout is verified. The default profile reserves one low-voltage dry-contact
-// input per endpoint plus one separate service/commissioning button.
+// Every pixel receives the same color for now. Change this value to match the
+// number of LEDs connected to the addressable RGB DATA output.
+#ifndef ZD_ADDRESSABLE_RGB_LED_COUNT
+#define ZD_ADDRESSABLE_RGB_LED_COUNT 30
+#endif
 
 // Lights return to their last saved state after a normal power cycle.
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST

@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 
+#include "DeviceConfig.h"
 #include "DeviceState.h"
 
 namespace zd {
@@ -21,6 +22,11 @@ class OutputManager {
  private:
   static uint8_t scale(uint8_t value, uint8_t level);
   void restoreIndicator(ChannelType type, uint8_t index, const DeviceState &state);
+#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6
+  bool writeAddressableRgb(uint8_t red, uint8_t green, uint8_t blue);
+  bool initialized_ = false;
+  bool rgbRmtReady_ = false;
+#endif
 };
 
 }  // namespace zd

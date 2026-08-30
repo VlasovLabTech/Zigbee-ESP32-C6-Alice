@@ -20,7 +20,7 @@ if ($Target -eq 'smoke') {
     $sketchPath = Join-Path $ProjectRoot 'firmware\universal_zigbee_device'
     $extraCompileArgs = @(
         '--build-property',
-        'compiler.cpp.extra_flags=-DZD_PROFILE=2'
+        'compiler.cpp.extra_flags=-DZD_PROFILE=2 -DZD_OUTPUT_BACKEND=1'
     )
 }
 

@@ -15,7 +15,6 @@ class OutputManager {
   void applyAll(const DeviceState &state);
   void applyDimmable(uint8_t index, bool on, uint8_t level);
   void applyRgb(bool on, uint8_t level, uint8_t red, uint8_t green, uint8_t blue);
-  void applyStartupColorBands();
   void identify(ChannelType type, uint8_t index, uint16_t remainingSeconds,
                 const DeviceState &state);
 

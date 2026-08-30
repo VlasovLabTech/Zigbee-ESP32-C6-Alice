@@ -557,16 +557,6 @@ void setup() {
   Serial.println("[boot] Main loop watchdog enabled");
   printHelp();
 
-#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO && ZD_DEBUG_STARTUP_COLOR_BANDS == 1
-  // Apply any callback commands created by initial Zigbee synchronization
-  // first, then override only the physical strip. DeviceState and NVS remain
-  // untouched, so removing this temporary bench mode cannot corrupt settings.
-  DeviceCommand synchronizedCommand = {};
-  while (xQueueReceive(commandQueue, &synchronizedCommand, 0) == pdTRUE) {
-    processCommand(synchronizedCommand);
-  }
-  outputManager.applyStartupColorBands();
-#endif
 }
 
 void loop() {

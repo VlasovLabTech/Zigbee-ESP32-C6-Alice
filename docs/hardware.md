@@ -9,7 +9,7 @@
 |---|---:|---|
 | Endpoint 1 / Dimmable 1 | 20 | LEDC PWM 25 кГц, 11 бит |
 | Endpoint 2 / Dimmable 2 | 21 | LEDC PWM 25 кГц, 11 бит |
-| Endpoint 3 / Addressable RGB DATA | 22 | RMT, WS2812-совместимый поток GRB |
+| Endpoint 3 / Addressable RGB DATA | 22 | RMT, WS2812-совместимый поток; RGB/GRB настраивается, по умолчанию RGB |
 | Button 1 | 0 | INPUT_PULLUP, active LOW, управляет endpoint 1 |
 | Button 2 | 1 | INPUT_PULLUP, active LOW, управляет endpoint 2 |
 | Button 3 | 2 | INPUT_PULLUP, active LOW, управляет endpoint 3 |

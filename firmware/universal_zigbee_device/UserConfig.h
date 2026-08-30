@@ -20,11 +20,5 @@
 #define ZD_ADDRESSABLE_RGB_COLOR_ORDER ZD_ADDRESSABLE_COLOR_ORDER_RGB
 #endif
 
-// TEMPORARY BENCH DEBUG: after boot, show 20 red, 20 blue, 20 green, and all
-// remaining pixels purple without changing the saved application state.
-#ifndef ZD_DEBUG_STARTUP_COLOR_BANDS
-#define ZD_DEBUG_STARTUP_COLOR_BANDS 1
-#endif
-
 // Lights return to their last saved state after a normal power cycle.
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST

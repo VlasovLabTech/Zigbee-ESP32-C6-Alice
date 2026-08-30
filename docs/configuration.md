@@ -10,13 +10,12 @@
 #define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
 #define ZD_ADDRESSABLE_RGB_LED_COUNT 93
 #define ZD_ADDRESSABLE_RGB_COLOR_ORDER ZD_ADDRESSABLE_COLOR_ORDER_RGB
-#define ZD_DEBUG_STARTUP_COLOR_BANDS 1  // временно для стендовой проверки
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST
 ```
 
 ## Фиксированный профиль устройства
 
-В beta.4 используется одна карта endpoint'ов:
+В beta.6 используется одна карта endpoint'ов:
 
 | Endpoint | Zigbee-тип | Вывод |
 |---:|---|---:|
@@ -53,10 +52,8 @@ SERVICE GPIO9 одинаковы в обеих физических версия
 проверяемой ленте ожидается RGB; передача GRB дала голубой цвет вместо заданного
 фиолетового.
 
-`ZD_DEBUG_STARTUP_COLOR_BANDS=1` — временная стендовая настройка. После загрузки
-она показывает 20 красных, 20 синих, 20 зелёных и оставшиеся 33 фиолетовых
-пикселей примерно на 25% яркости, не меняя `DeviceState` и сохранённый snapshot
-NVS. После проверки ленты значение нужно вернуть в `0`.
+Внешняя лента не получает отладочный рисунок при старте. После загрузки прошивка
+применяет сохранённое состояние endpoint 3 согласно `ZD_RESTORE_LIGHTS`.
 
 ## Цвет и яркость endpoint 3
 

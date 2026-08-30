@@ -39,7 +39,7 @@
 namespace zd {
 
 constexpr char kManufacturer[] = "VlasovLabTech";
-constexpr char kFirmwareVersion[] = "0.1.0-beta.5-dev";
+constexpr char kFirmwareVersion[] = "0.1.0-beta.6";
 constexpr char kProfileName[] = "2 Dimmable + 1 Addressable RGB";
 constexpr char kModel[] = "ZD-C6-2D1ARGB-v2";
 
@@ -82,8 +82,6 @@ constexpr char kAddressableRgbColorOrder[] =
 #endif
 constexpr uint32_t kButtonDebounceMs = 30;
 constexpr uint32_t kServiceHoldMs = 5000;
-constexpr uint16_t kDebugColorBandLedCount = 20;
-constexpr uint8_t kDebugColorBandLevel = 64;
 constexpr uint16_t kColorTemperatureMinMireds = 153;  // Approximately 6500 K.
 constexpr uint16_t kColorTemperatureMaxMireds = 500;  // 2000 K.
 
@@ -92,9 +90,6 @@ constexpr uint8_t kStatusPurpleGreen = 0;
 constexpr uint8_t kStatusPurpleBlue = 48;
 static_assert(kAddressableRgbLedCount >= 1 && kAddressableRgbLedCount <= 300,
               "ZD_ADDRESSABLE_RGB_LED_COUNT must be 1..300");
-#if ZD_DEBUG_STARTUP_COLOR_BANDS != 0 && ZD_DEBUG_STARTUP_COLOR_BANDS != 1
-#error "ZD_DEBUG_STARTUP_COLOR_BANDS must be 0 or 1"
-#endif
 #endif
 
 constexpr size_t kSerialRxBufferSize = 1024;

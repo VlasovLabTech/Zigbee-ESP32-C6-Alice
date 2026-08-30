@@ -113,64 +113,6 @@ void OutputManager::applyRgb(bool on, uint8_t level, uint8_t red, uint8_t green,
 #endif
 }
 
-void OutputManager::applyStartupColorBands() {
-#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
-  if (!rgbRmtReady_) {
-    return;
-  }
-
-  size_t symbol = 0;
-  for (uint16_t pixel = 0; pixel < kAddressableRgbLedCount; ++pixel) {
-    uint8_t red = 0;
-    uint8_t green = 0;
-    uint8_t blue = 0;
-    if (pixel < kDebugColorBandLedCount) {
-      red = 255;
-    } else if (pixel < kDebugColorBandLedCount * 2) {
-      blue = 255;
-    } else if (pixel < kDebugColorBandLedCount * 3) {
-      green = 255;
-    } else {
-      red = 180;
-      blue = 255;
-    }
-    appendAddressableRgbPixel(symbol, scale(red, kDebugColorBandLevel),
-                              scale(green, kDebugColorBandLevel),
-                              scale(blue, kDebugColorBandLevel));
-  }
-  transmitAddressableRgb(symbol);
-  const uint16_t redCount =
-      kAddressableRgbLedCount < kDebugColorBandLedCount
-          ? kAddressableRgbLedCount
-          : kDebugColorBandLedCount;
-  const uint16_t pixelsAfterRed =
-      kAddressableRgbLedCount > kDebugColorBandLedCount
-          ? kAddressableRgbLedCount - kDebugColorBandLedCount
-          : 0;
-  const uint16_t blueCount = pixelsAfterRed < kDebugColorBandLedCount
-                                 ? pixelsAfterRed
-                                 : kDebugColorBandLedCount;
-  const uint16_t pixelsAfterBlue =
-      kAddressableRgbLedCount > kDebugColorBandLedCount * 2
-          ? kAddressableRgbLedCount - kDebugColorBandLedCount * 2
-          : 0;
-  const uint16_t greenCount = pixelsAfterBlue < kDebugColorBandLedCount
-                                  ? pixelsAfterBlue
-                                  : kDebugColorBandLedCount;
-  const uint16_t purpleCount =
-      kAddressableRgbLedCount > kDebugColorBandLedCount * 3
-          ? kAddressableRgbLedCount - kDebugColorBandLedCount * 3
-          : 0;
-  Serial.printf(
-      "[debug] Startup strip test: %u red, %u blue, %u green, %u purple; "
-      "order=%s level=%u; saved state unchanged\n",
-      static_cast<unsigned>(redCount), static_cast<unsigned>(blueCount),
-      static_cast<unsigned>(greenCount), static_cast<unsigned>(purpleCount),
-      kAddressableRgbColorOrder,
-      static_cast<unsigned>(kDebugColorBandLevel));
-#endif
-}
-
 void OutputManager::identify(ChannelType type, uint8_t index,
                              uint16_t remainingSeconds,
                              const DeviceState &state) {

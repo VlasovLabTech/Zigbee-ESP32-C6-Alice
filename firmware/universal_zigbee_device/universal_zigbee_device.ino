@@ -91,6 +91,30 @@ void rgbChanged(bool state, uint8_t red, uint8_t green, uint8_t blue,
   enqueueRgb(state, red, green, blue, level);
 }
 
+uint8_t blendWhiteChannel(uint8_t warm, uint8_t cool,
+                          uint16_t colorTemperatureMireds) {
+  const uint16_t clamped = constrain(
+      colorTemperatureMireds, zd::kColorTemperatureMinMireds,
+      zd::kColorTemperatureMaxMireds);
+  const uint16_t warmWeight = clamped - zd::kColorTemperatureMinMireds;
+  const uint16_t range =
+      zd::kColorTemperatureMaxMireds - zd::kColorTemperatureMinMireds;
+  const uint16_t coolWeight = range - warmWeight;
+  return static_cast<uint8_t>(
+      (static_cast<uint32_t>(warm) * warmWeight +
+       static_cast<uint32_t>(cool) * coolWeight) /
+      range);
+}
+
+void rgbTemperatureChanged(bool state, uint8_t level,
+                           uint16_t colorTemperatureMireds) {
+  // Approximate 2000 K warm white and 6500 K cool white on an RGB strip.
+  const uint8_t red = blendWhiteChannel(255, 200, colorTemperatureMireds);
+  const uint8_t green = blendWhiteChannel(128, 220, colorTemperatureMireds);
+  const uint8_t blue = blendWhiteChannel(24, 255, colorTemperatureMireds);
+  enqueueRgb(state, red, green, blue, level);
+}
+
 void identifyDimmable0(uint16_t seconds) {
   enqueueIdentify(CommandType::IdentifyDimmable, 0, seconds);
 }
@@ -118,11 +142,20 @@ bool configureEndpoints() {
   }
 
   configured &= rgbLight.setManufacturerAndModel(zd::kManufacturer, zd::kModel);
-  configured &=
-      rgbLight.setLightColorCapabilities(ZIGBEE_COLOR_CAPABILITY_X_Y);
+  const uint16_t rgbCapabilities =
+      ZIGBEE_COLOR_CAPABILITY_X_Y | ZIGBEE_COLOR_CAPABILITY_COLOR_TEMP;
+  configured &= rgbLight.setLightColorCapabilities(rgbCapabilities);
+  configured &= rgbLight.setLightColorTemperatureRange(
+      zd::kColorTemperatureMinMireds, zd::kColorTemperatureMaxMireds);
   rgbLight.onLightChangeRgb(rgbChanged);
+  rgbLight.onLightChangeTemp(rgbTemperatureChanged);
   rgbLight.onIdentify(identifyRgb);
   configured &= Zigbee.addEndpoint(&rgbLight);
+  Serial.printf(
+      "[zigbee] RGB endpoint: XY + Color Temperature %u..%u mireds; "
+      "brightness=Level Control\n",
+      static_cast<unsigned>(zd::kColorTemperatureMinMireds),
+      static_cast<unsigned>(zd::kColorTemperatureMaxMireds));
   return configured;
 }
 
@@ -524,7 +557,7 @@ void setup() {
   Serial.println("[boot] Main loop watchdog enabled");
   printHelp();
 
-#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO && ZD_DEBUG_STARTUP_PURPLE == 1
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO && ZD_DEBUG_STARTUP_COLOR_BANDS == 1
   // Apply any callback commands created by initial Zigbee synchronization
   // first, then override only the physical strip. DeviceState and NVS remain
   // untouched, so removing this temporary bench mode cannot corrupt settings.
@@ -532,11 +565,7 @@ void setup() {
   while (xQueueReceive(commandQueue, &synchronizedCommand, 0) == pdTRUE) {
     processCommand(synchronizedCommand);
   }
-  outputManager.applyRgb(true, zd::kDebugPurpleLevel, zd::kDebugPurpleRed,
-                         zd::kDebugPurpleGreen, zd::kDebugPurpleBlue);
-  Serial.printf("[debug] Startup strip test: %u LEDs purple, level=%u; saved state unchanged\n",
-                static_cast<unsigned>(zd::kAddressableRgbLedCount),
-                static_cast<unsigned>(zd::kDebugPurpleLevel));
+  outputManager.applyStartupColorBands();
 #endif
 }
 

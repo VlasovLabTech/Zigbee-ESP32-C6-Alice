@@ -8,8 +8,9 @@
 
 ```cpp
 #define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
-#define ZD_ADDRESSABLE_RGB_LED_COUNT 20
-#define ZD_DEBUG_STARTUP_PURPLE 1  // временно для стендовой проверки
+#define ZD_ADDRESSABLE_RGB_LED_COUNT 93
+#define ZD_ADDRESSABLE_RGB_COLOR_ORDER ZD_ADDRESSABLE_COLOR_ORDER_RGB
+#define ZD_DEBUG_STARTUP_COLOR_BANDS 1  // временно для стендовой проверки
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST
 ```
 
@@ -21,9 +22,9 @@
 |---:|---|---:|
 | 1 | Dimmable Light | GPIO20, LEDC PWM 25 кГц / 11 бит |
 | 2 | Dimmable Light | GPIO21, LEDC PWM 25 кГц / 11 бит |
-| 3 | Color Dimmable Light / Addressable RGB | GPIO22, RMT / GRB |
+| 3 | Color Dimmable Light / Addressable RGB | GPIO22, RMT / настраиваемый RGB или GRB |
 
-Model ID — `ZD-C6-2D1ARGB-v1`. Fingerprint NVS отличает эту карту от прежних
+Model ID — `ZD-C6-2D1ARGB-v2`. Fingerprint NVS отличает эту карту от прежних
 экспериментальных профилей, поэтому старый снимок состояния безопасно
 отклоняется. Изменение типов или номеров endpoint'ов требует нового model ID,
 нового fingerprint и повторного сопряжения с Алисой.
@@ -44,12 +45,28 @@ Backend меняет только аппаратную реализацию, н�
 SERVICE GPIO9 одинаковы в обеих физических версиях.
 
 `ZD_ADDRESSABLE_RGB_LED_COUNT` задаёт число адресных светодиодов (1…300),
-которым endpoint 3 передаёт один общий цвет.
+которым endpoint 3 передаёт один общий цвет. Значение по умолчанию `93`
+соответствует проверенной ленте и меняется пользователем одним `#define`.
 
-`ZD_DEBUG_STARTUP_PURPLE=1` — временная стендовая настройка. После загрузки она
-физически включает 20 внешних пикселей фиолетовым примерно на 25% яркости, не
-меняя `DeviceState` и сохранённый snapshot NVS. После проверки ленты значение
-нужно вернуть в `0`.
+`ZD_ADDRESSABLE_RGB_COLOR_ORDER` выбирает порядок байтов конкретной ленты:
+`ZD_ADDRESSABLE_COLOR_ORDER_RGB` или `ZD_ADDRESSABLE_COLOR_ORDER_GRB`. На
+проверяемой ленте ожидается RGB; передача GRB дала голубой цвет вместо заданного
+фиолетового.
+
+`ZD_DEBUG_STARTUP_COLOR_BANDS=1` — временная стендовая настройка. После загрузки
+она показывает 20 красных, 20 синих, 20 зелёных и оставшиеся 33 фиолетовых
+пикселей примерно на 25% яркости, не меняя `DeviceState` и сохранённый snapshot
+NVS. После проверки ленты значение нужно вернуть в `0`.
+
+## Цвет и яркость endpoint 3
+
+Endpoint 3 объявляет Zigbee Color Dimmable Light с возможностями XY и Color
+Temperature. XY — координаты точки цвета в пространстве CIE, которые библиотека
+преобразует в RGB. Color Temperature задаётся в mireds в диапазоне примерно
+2000–6500 K и преобразуется прошивкой в тёплый или холодный оттенок RGB-ленты.
+
+Яркость передаётся независимо через Level Control. Она масштабирует все три
+RGB-компоненты, поэтому изменение яркости не должно менять выбранный оттенок.
 
 ## Индикатор состояния GPIO8
 

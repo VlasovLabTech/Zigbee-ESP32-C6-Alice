@@ -9,16 +9,21 @@
 #define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
 #endif
 
-// Every pixel receives the same color for now. Change this value to match the
-// number of LEDs connected to the addressable RGB DATA output.
+// Number of LEDs connected to the addressable RGB DATA output.
 #ifndef ZD_ADDRESSABLE_RGB_LED_COUNT
-#define ZD_ADDRESSABLE_RGB_LED_COUNT 20
+#define ZD_ADDRESSABLE_RGB_LED_COUNT 93
 #endif
 
-// TEMPORARY BENCH DEBUG: after boot, light the external strip purple without
-// changing the saved application state. Set to 0 after the strip test.
-#ifndef ZD_DEBUG_STARTUP_PURPLE
-#define ZD_DEBUG_STARTUP_PURPLE 1
+// The tested strip expects bytes in RGB order. Select GRB here for the more
+// common WS2812 variants that use GRB wire order.
+#ifndef ZD_ADDRESSABLE_RGB_COLOR_ORDER
+#define ZD_ADDRESSABLE_RGB_COLOR_ORDER ZD_ADDRESSABLE_COLOR_ORDER_RGB
+#endif
+
+// TEMPORARY BENCH DEBUG: after boot, show 20 red, 20 blue, 20 green, and all
+// remaining pixels purple without changing the saved application state.
+#ifndef ZD_DEBUG_STARTUP_COLOR_BANDS
+#define ZD_DEBUG_STARTUP_COLOR_BANDS 1
 #endif
 
 // Lights return to their last saved state after a normal power cycle.

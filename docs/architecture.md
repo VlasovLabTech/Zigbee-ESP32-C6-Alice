@@ -46,7 +46,7 @@ flowchart TB
 | 3 | 0 | Color Dimmable Light | GPIO22 / Addressable RGB DATA |
 
 Номер и тип endpoint являются частью совместимости. Текущий model ID —
-`ZD-C6-2D1ARGB-v1`. Их изменение требует нового model ID, fingerprint NVS и
+`ZD-C6-2D1ARGB-v2`. Их изменение требует нового model ID, fingerprint NVS и
 повторного сопряжения. Пользовательские имена каналов задаются после добавления
 в приложении «Дом с Алисой».
 

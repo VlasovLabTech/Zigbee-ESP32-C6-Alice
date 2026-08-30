@@ -6,6 +6,9 @@
 #define ZD_OUTPUT_BACKEND_NANO_ESP32C6 2
 #define ZD_OUTPUT_BACKEND_COMPACT_PCB 3
 
+#define ZD_ADDRESSABLE_COLOR_ORDER_RGB 1
+#define ZD_ADDRESSABLE_COLOR_ORDER_GRB 2
+
 #define ZD_RESTORE_LAST 1
 #define ZD_FORCE_OFF 2
 
@@ -28,12 +31,17 @@
 #error "Unsupported ZD_RESTORE_LIGHTS policy"
 #endif
 
+#if ZD_ADDRESSABLE_RGB_COLOR_ORDER != ZD_ADDRESSABLE_COLOR_ORDER_RGB && \
+    ZD_ADDRESSABLE_RGB_COLOR_ORDER != ZD_ADDRESSABLE_COLOR_ORDER_GRB
+#error "Unsupported ZD_ADDRESSABLE_RGB_COLOR_ORDER"
+#endif
+
 namespace zd {
 
 constexpr char kManufacturer[] = "VlasovLabTech";
-constexpr char kFirmwareVersion[] = "0.1.0-beta.4-dev";
+constexpr char kFirmwareVersion[] = "0.1.0-beta.5-dev";
 constexpr char kProfileName[] = "2 Dimmable + 1 Addressable RGB";
-constexpr char kModel[] = "ZD-C6-2D1ARGB-v1";
+constexpr char kModel[] = "ZD-C6-2D1ARGB-v2";
 
 constexpr uint8_t kDimmableCount = 2;
 constexpr uint8_t kRgbCount = 1;
@@ -66,20 +74,26 @@ constexpr uint32_t kPwmFrequencyHz = 25000;
 constexpr uint8_t kPwmResolutionBits = 11;
 constexpr uint16_t kPwmMaxDuty = (1U << kPwmResolutionBits) - 1U;
 constexpr uint16_t kAddressableRgbLedCount = ZD_ADDRESSABLE_RGB_LED_COUNT;
+constexpr char kAddressableRgbColorOrder[] =
+#if ZD_ADDRESSABLE_RGB_COLOR_ORDER == ZD_ADDRESSABLE_COLOR_ORDER_RGB
+    "RGB";
+#else
+    "GRB";
+#endif
 constexpr uint32_t kButtonDebounceMs = 30;
 constexpr uint32_t kServiceHoldMs = 5000;
-constexpr uint8_t kDebugPurpleLevel = 64;
-constexpr uint8_t kDebugPurpleRed = 180;
-constexpr uint8_t kDebugPurpleGreen = 0;
-constexpr uint8_t kDebugPurpleBlue = 255;
+constexpr uint16_t kDebugColorBandLedCount = 20;
+constexpr uint8_t kDebugColorBandLevel = 64;
+constexpr uint16_t kColorTemperatureMinMireds = 153;  // Approximately 6500 K.
+constexpr uint16_t kColorTemperatureMaxMireds = 500;  // 2000 K.
 
 constexpr uint8_t kStatusPurpleRed = 32;
 constexpr uint8_t kStatusPurpleGreen = 0;
 constexpr uint8_t kStatusPurpleBlue = 48;
 static_assert(kAddressableRgbLedCount >= 1 && kAddressableRgbLedCount <= 300,
               "ZD_ADDRESSABLE_RGB_LED_COUNT must be 1..300");
-#if ZD_DEBUG_STARTUP_PURPLE != 0 && ZD_DEBUG_STARTUP_PURPLE != 1
-#error "ZD_DEBUG_STARTUP_PURPLE must be 0 or 1"
+#if ZD_DEBUG_STARTUP_COLOR_BANDS != 0 && ZD_DEBUG_STARTUP_COLOR_BANDS != 1
+#error "ZD_DEBUG_STARTUP_COLOR_BANDS must be 0 or 1"
 #endif
 #endif
 

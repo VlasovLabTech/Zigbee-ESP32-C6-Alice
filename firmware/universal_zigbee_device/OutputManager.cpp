@@ -55,9 +55,11 @@ void OutputManager::beginSafe() {
 #else
   constexpr char kBackendName[] = "compact PCB";
 #endif
-  Serial.printf("[output] %s backend: PWM=%u,%u RGB=%u\n", kBackendName,
-                kDimmableOutputGpios[0], kDimmableOutputGpios[1],
-                kAddressableRgbGpio);
+  Serial.printf(
+      "[output] %s backend: PWM=%u,%u RGB=%u order=%s LEDs=%u\n",
+      kBackendName, kDimmableOutputGpios[0], kDimmableOutputGpios[1],
+      kAddressableRgbGpio, kAddressableRgbColorOrder,
+      static_cast<unsigned>(kAddressableRgbLedCount));
 #endif
 }
 
@@ -111,6 +113,64 @@ void OutputManager::applyRgb(bool on, uint8_t level, uint8_t red, uint8_t green,
 #endif
 }
 
+void OutputManager::applyStartupColorBands() {
+#if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
+  if (!rgbRmtReady_) {
+    return;
+  }
+
+  size_t symbol = 0;
+  for (uint16_t pixel = 0; pixel < kAddressableRgbLedCount; ++pixel) {
+    uint8_t red = 0;
+    uint8_t green = 0;
+    uint8_t blue = 0;
+    if (pixel < kDebugColorBandLedCount) {
+      red = 255;
+    } else if (pixel < kDebugColorBandLedCount * 2) {
+      blue = 255;
+    } else if (pixel < kDebugColorBandLedCount * 3) {
+      green = 255;
+    } else {
+      red = 180;
+      blue = 255;
+    }
+    appendAddressableRgbPixel(symbol, scale(red, kDebugColorBandLevel),
+                              scale(green, kDebugColorBandLevel),
+                              scale(blue, kDebugColorBandLevel));
+  }
+  transmitAddressableRgb(symbol);
+  const uint16_t redCount =
+      kAddressableRgbLedCount < kDebugColorBandLedCount
+          ? kAddressableRgbLedCount
+          : kDebugColorBandLedCount;
+  const uint16_t pixelsAfterRed =
+      kAddressableRgbLedCount > kDebugColorBandLedCount
+          ? kAddressableRgbLedCount - kDebugColorBandLedCount
+          : 0;
+  const uint16_t blueCount = pixelsAfterRed < kDebugColorBandLedCount
+                                 ? pixelsAfterRed
+                                 : kDebugColorBandLedCount;
+  const uint16_t pixelsAfterBlue =
+      kAddressableRgbLedCount > kDebugColorBandLedCount * 2
+          ? kAddressableRgbLedCount - kDebugColorBandLedCount * 2
+          : 0;
+  const uint16_t greenCount = pixelsAfterBlue < kDebugColorBandLedCount
+                                  ? pixelsAfterBlue
+                                  : kDebugColorBandLedCount;
+  const uint16_t purpleCount =
+      kAddressableRgbLedCount > kDebugColorBandLedCount * 3
+          ? kAddressableRgbLedCount - kDebugColorBandLedCount * 3
+          : 0;
+  Serial.printf(
+      "[debug] Startup strip test: %u red, %u blue, %u green, %u purple; "
+      "order=%s level=%u; saved state unchanged\n",
+      static_cast<unsigned>(redCount), static_cast<unsigned>(blueCount),
+      static_cast<unsigned>(greenCount), static_cast<unsigned>(purpleCount),
+      kAddressableRgbColorOrder,
+      static_cast<unsigned>(kDebugColorBandLevel));
+#endif
+}
+
 void OutputManager::identify(ChannelType type, uint8_t index,
                              uint16_t remainingSeconds,
                              const DeviceState &state) {
@@ -154,28 +214,27 @@ void OutputManager::restoreIndicator(ChannelType type, uint8_t index,
 }
 
 #if ZD_OUTPUT_BACKEND_HAS_PHYSICAL_IO
-bool OutputManager::writeAddressableRgb(uint8_t red, uint8_t green,
-                                        uint8_t blue) {
-  if (!rgbRmtReady_) {
-    return false;
-  }
-
-  const uint8_t grb[3] = {green, red, blue};
-  size_t symbol = 0;
-  for (uint16_t pixel = 0; pixel < kAddressableRgbLedCount; ++pixel) {
-    for (const uint8_t component : grb) {
-      for (uint8_t bit = 0; bit < 8; ++bit) {
-        const bool one = (component & (1U << (7U - bit))) != 0;
-        rgbStripData[symbol].level0 = 1;
-        rgbStripData[symbol].duration0 = one ? 8 : 4;
-        rgbStripData[symbol].level1 = 0;
-        rgbStripData[symbol].duration1 = one ? 4 : 8;
-        ++symbol;
-      }
+void OutputManager::appendAddressableRgbPixel(size_t &symbol, uint8_t red,
+                                              uint8_t green, uint8_t blue) {
+#if ZD_ADDRESSABLE_RGB_COLOR_ORDER == ZD_ADDRESSABLE_COLOR_ORDER_RGB
+  const uint8_t wireComponents[3] = {red, green, blue};
+#else
+  const uint8_t wireComponents[3] = {green, red, blue};
+#endif
+  for (const uint8_t component : wireComponents) {
+    for (uint8_t bit = 0; bit < 8; ++bit) {
+      const bool one = (component & (1U << (7U - bit))) != 0;
+      rgbStripData[symbol].level0 = 1;
+      rgbStripData[symbol].duration0 = one ? 8 : 4;
+      rgbStripData[symbol].level1 = 0;
+      rgbStripData[symbol].duration1 = one ? 4 : 8;
+      ++symbol;
     }
   }
+}
 
-  const bool written = rmtWrite(kAddressableRgbGpio, rgbStripData, symbol,
+bool OutputManager::transmitAddressableRgb(size_t symbolCount) {
+  const bool written = rmtWrite(kAddressableRgbGpio, rgbStripData, symbolCount,
                                 RMT_WAIT_FOR_EVER);
   delayMicroseconds(80);
   if (!written) {
@@ -183,6 +242,19 @@ bool OutputManager::writeAddressableRgb(uint8_t red, uint8_t green,
                   kAddressableRgbGpio);
   }
   return written;
+}
+
+bool OutputManager::writeAddressableRgb(uint8_t red, uint8_t green,
+                                        uint8_t blue) {
+  if (!rgbRmtReady_) {
+    return false;
+  }
+
+  size_t symbol = 0;
+  for (uint16_t pixel = 0; pixel < kAddressableRgbLedCount; ++pixel) {
+    appendAddressableRgbPixel(symbol, red, green, blue);
+  }
+  return transmitAddressableRgb(symbol);
 }
 #endif
 

@@ -649,6 +649,22 @@ void setup() {
   enableLoopWDT();
   Serial.println("[boot] Main loop watchdog enabled");
   printHelp();
+
+#if ZD_OUTPUT_BACKEND == ZD_OUTPUT_BACKEND_NANO_ESP32C6 && \
+    ZD_DEBUG_STARTUP_PURPLE == 1
+  // Apply any callback commands created by initial Zigbee synchronization
+  // first, then override only the physical strip. DeviceState and NVS remain
+  // untouched, so removing this temporary bench mode cannot corrupt settings.
+  DeviceCommand synchronizedCommand = {};
+  while (xQueueReceive(commandQueue, &synchronizedCommand, 0) == pdTRUE) {
+    processCommand(synchronizedCommand);
+  }
+  outputManager.applyRgb(true, zd::kDebugPurpleLevel, zd::kDebugPurpleRed,
+                         zd::kDebugPurpleGreen, zd::kDebugPurpleBlue);
+  Serial.printf("[debug] Startup strip test: %u LEDs purple, level=%u; saved state unchanged\n",
+                static_cast<unsigned>(zd::kAddressableRgbLedCount),
+                static_cast<unsigned>(zd::kDebugPurpleLevel));
+#endif
 }
 
 void loop() {

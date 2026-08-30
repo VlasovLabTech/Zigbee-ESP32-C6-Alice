@@ -81,9 +81,16 @@ constexpr uint16_t kPwmMaxDuty = (1U << kPwmResolutionBits) - 1U;
 constexpr uint16_t kAddressableRgbLedCount = ZD_ADDRESSABLE_RGB_LED_COUNT;
 constexpr uint32_t kButtonDebounceMs = 30;
 constexpr uint32_t kServiceHoldMs = 5000;
+constexpr uint8_t kDebugPurpleLevel = 64;
+constexpr uint8_t kDebugPurpleRed = 180;
+constexpr uint8_t kDebugPurpleGreen = 0;
+constexpr uint8_t kDebugPurpleBlue = 255;
 
 static_assert(kAddressableRgbLedCount >= 1 && kAddressableRgbLedCount <= 300,
               "ZD_ADDRESSABLE_RGB_LED_COUNT must be 1..300");
+#if ZD_DEBUG_STARTUP_PURPLE != 0 && ZD_DEBUG_STARTUP_PURPLE != 1
+#error "ZD_DEBUG_STARTUP_PURPLE must be 0 or 1"
+#endif
 #endif
 
 constexpr size_t kSerialRxBufferSize = 1024;

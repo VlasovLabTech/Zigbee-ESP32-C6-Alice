@@ -9,7 +9,8 @@
 ```cpp
 #define ZD_PROFILE ZD_PROFILE_2_ONOFF_2_DIMMABLE_1_ADDRESSABLE_RGB
 #define ZD_OUTPUT_BACKEND ZD_OUTPUT_BACKEND_NANO_ESP32C6
-#define ZD_ADDRESSABLE_RGB_LED_COUNT 30
+#define ZD_ADDRESSABLE_RGB_LED_COUNT 20
+#define ZD_DEBUG_STARTUP_PURPLE 1  // временно для стендовой проверки
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST
 ```
 
@@ -38,6 +39,10 @@
 
 `ZD_ADDRESSABLE_RGB_LED_COUNT` задаёт число адресных светодиодов (1…300),
 которым endpoint 5 передаёт один общий цвет.
+
+`ZD_DEBUG_STARTUP_PURPLE=1` — временная стендовая настройка. После загрузки она
+физически включает 20 пикселей фиолетовым на 25% яркости, не меняя `DeviceState`
+и сохранённый snapshot NVS. После проверки ленты значение нужно вернуть в `0`.
 
 ### `ZD_RESTORE_LIGHTS`
 

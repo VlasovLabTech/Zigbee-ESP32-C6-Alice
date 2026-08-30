@@ -16,8 +16,12 @@
 // Every pixel receives the same color for now. Change this value to match the
 // number of LEDs connected to the addressable RGB DATA output.
 #ifndef ZD_ADDRESSABLE_RGB_LED_COUNT
-#define ZD_ADDRESSABLE_RGB_LED_COUNT 30
+#define ZD_ADDRESSABLE_RGB_LED_COUNT 20
 #endif
+
+// TEMPORARY BENCH DEBUG: after boot, light the external strip purple without
+// changing the saved application state. Set to 0 after the strip test.
+#define ZD_DEBUG_STARTUP_PURPLE 1
 
 // Lights return to their last saved state after a normal power cycle.
 #define ZD_RESTORE_LIGHTS ZD_RESTORE_LAST

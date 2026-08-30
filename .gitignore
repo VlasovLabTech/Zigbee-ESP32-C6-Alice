@@ -7,6 +7,7 @@
 build/
 output/
 .local/
+tmp/
 
 # Firmware build products
 *.bin

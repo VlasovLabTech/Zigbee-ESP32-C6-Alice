@@ -56,4 +56,9 @@
     (fill (thermal_gap 0.508) (thermal_bridge_width 0.508))
     (polygon (pts (xy 9 -9.75) (xy -9 -9.75) (xy -9 -15.75) (xy 9 -15.75)))
   )
+  (model "${KIPRJMOD}/Zigbee_LED_Controller.3dshapes/ESP32-C6-WROOM-1.step"
+    (offset (xyz -9 -9.75 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz 0 0 0))
+  )
 )

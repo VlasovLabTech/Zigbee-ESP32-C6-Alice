@@ -10,4 +10,9 @@
   (fp_line (start -1.75 -3.3) (end -0.55 -3.3) (stroke (width 0.35) (type default)) (layer "F.SilkS"))
   (pad "1" thru_hole rect (at 0 0) (size 2.4 2.4) (drill 1.2) (layers "*.Cu" "*.Mask"))
   (pad "2" thru_hole circle (at 3.5 0) (size 2.4 2.4) (drill 1.2) (layers "*.Cu" "*.Mask"))
+  (model "${KIPRJMOD}/Zigbee_LED_Controller.3dshapes/Degson_DG350-3.5-02P.wrl"
+    (offset (xyz -5.3 -3.4 0))
+    (scale (xyz 1 1 1))
+    (rotate (xyz -90 0 0))
+  )
 )

@@ -1,0 +1,125 @@
+(footprint "TerminalBlock_WJ350_1x02_P3.5mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Preliminary WJ350-compatible terminal block, 3.5 mm pitch; verify body before PCB fabrication")
+	(property "Reference" "REF**"
+		(at 1.75 -4.5 0)
+		(layer "F.SilkS")
+		(uuid "f2b3c6c6-1849-46f7-ad19-c230e1496c51")
+		(effects
+			(font
+				(size 0.85 0.76)
+				(thickness 0.14)
+			)
+		)
+	)
+	(property "Value" "TerminalBlock_WJ350_1x02_P3.5mm"
+		(at 1.75 4.5 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f18fe97d-7a15-4888-a460-6906f1173cc4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "7f60e63e-dbcb-4ea6-bc72-2f0230657d4d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e24054f6-2dff-4f93-a346-1e585a261967")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.75 -3.3)
+		(end -0.55 -3.3)
+		(stroke
+			(width 0.35)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "7a0cb79c-ba1e-40b1-b636-20e09c10f174")
+	)
+	(fp_rect
+		(start -1.75 -3.3)
+		(end 5.25 3.3)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "cfc0ba0b-a012-4bc1-943d-228c71100771")
+	)
+	(fp_rect
+		(start -2 -3.55)
+		(end 5.5 3.55)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "31fc2d4c-6c5b-474f-a23c-fc6cf600a54f")
+	)
+	(fp_rect
+		(start -1.75 -3.3)
+		(end 5.25 3.3)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "a33e884f-65df-4b0c-9e53-498f995dc436")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2.4 2.4)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8c257d8d-caee-4f80-97c9-5609459eb01a")
+	)
+	(pad "2" thru_hole circle
+		(at 3.5 0)
+		(size 2.4 2.4)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "27548f2a-459f-40bd-827c-7cfe5e3f509f")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/Models.3dshapes/Degson_DG350-3.5-02P.wrl"
+		(offset
+			(xyz -5.25 -3.4 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+)

@@ -1,0 +1,193 @@
+{
+  "source_schematic_sha256": "eaca136ca0aecd24f50c261328748ff595d17e9c348127a4c185ad24fa2ab865",
+  "board_sha256": "4a8a76051cd87e2d844e388c71b25b8933170d744f5c0b4933563d15c42f8a94",
+  "same_schematic_pin_nets_values_footprint_names_and_dnp": true,
+  "schematic_components": 51,
+  "mounted": 50,
+  "dnp": [
+    "C3"
+  ],
+  "logical_pins": 156,
+  "nets": 42,
+  "multipin_nets": 29,
+  "holes_M3": 4,
+  "copper_layers": 2,
+  "track_segments": 138,
+  "track_length_mm": 430.455,
+  "track_widths_mm": [
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.55,
+    0.6,
+    0.75,
+    0.8,
+    1.0,
+    1.2
+  ],
+  "vias": 116,
+  "via_drills_mm": {
+    "0.4": 57,
+    "0.3": 59
+  },
+  "pours": 12,
+  "local_model_files": 16,
+  "models": {
+    "C1": [
+      "CP_EIA-7343-31_Kemet-D.step"
+    ],
+    "C10": [
+      "C_0805_2012Metric.step"
+    ],
+    "C11": [
+      "C_0805_2012Metric.step"
+    ],
+    "C12": [
+      "C_0805_2012Metric.step"
+    ],
+    "C13": [
+      "C_0805_2012Metric.step"
+    ],
+    "C2": [
+      "CP_EIA-7343-31_Kemet-D.step"
+    ],
+    "C3": [
+      "CP_EIA-7343-31_Kemet-D.step"
+    ],
+    "C4": [
+      "C_1206_3216Metric.step"
+    ],
+    "C5": [
+      "C_0805_2012Metric.step"
+    ],
+    "C6": [
+      "C_0805_2012Metric.step"
+    ],
+    "C7": [
+      "C_0805_2012Metric.step"
+    ],
+    "C8": [
+      "C_0805_2012Metric.step"
+    ],
+    "C9": [
+      "C_0805_2012Metric.step"
+    ],
+    "D1": [
+      "LED_0805_2012Metric.step"
+    ],
+    "J1": [
+      "Degson_DG350-3.5-02P.wrl"
+    ],
+    "J2": [
+      "PinHeader_2x03_P2.54mm_Vertical.step"
+    ],
+    "J3": [
+      "Degson_DG350-3.5-02P.wrl"
+    ],
+    "J4": [
+      "Degson_DG350-3.5-02P.wrl"
+    ],
+    "J5": [
+      "Degson_DG350-3.5-03P.wrl"
+    ],
+    "J6": [
+      "PinHeader_1x02_P2.54mm_Vertical.step"
+    ],
+    "J7": [
+      "PinHeader_1x02_P2.54mm_Vertical.step"
+    ],
+    "J8": [
+      "PinHeader_1x02_P2.54mm_Vertical.step"
+    ],
+    "Q1": [
+      "Infineon_PG-TDSON-8-U04.step"
+    ],
+    "Q2": [
+      "Infineon_PG-TDSON-8-U04.step"
+    ],
+    "Q3": [
+      "TO-252-2.step"
+    ],
+    "Q4": [
+      "SOT-23.step"
+    ],
+    "R1": [
+      "R_0805_2012Metric.step"
+    ],
+    "R10": [
+      "R_0805_2012Metric.step"
+    ],
+    "R11": [
+      "R_0805_2012Metric.step"
+    ],
+    "R12": [
+      "R_0805_2012Metric.step"
+    ],
+    "R13": [
+      "R_0805_2012Metric.step"
+    ],
+    "R14": [
+      "R_0805_2012Metric.step"
+    ],
+    "R15": [
+      "R_0805_2012Metric.step"
+    ],
+    "R16": [
+      "R_0805_2012Metric.step"
+    ],
+    "R17": [
+      "R_0805_2012Metric.step"
+    ],
+    "R18": [
+      "R_0805_2012Metric.step"
+    ],
+    "R19": [
+      "R_0805_2012Metric.step"
+    ],
+    "R2": [
+      "R_0805_2012Metric.step"
+    ],
+    "R20": [
+      "R_0805_2012Metric.step"
+    ],
+    "R21": [
+      "R_0805_2012Metric.step"
+    ],
+    "R3": [
+      "R_0805_2012Metric.step"
+    ],
+    "R4": [
+      "R_0805_2012Metric.step"
+    ],
+    "R5": [
+      "R_0805_2012Metric.step"
+    ],
+    "R6": [
+      "R_0805_2012Metric.step"
+    ],
+    "R7": [
+      "R_0805_2012Metric.step"
+    ],
+    "R8": [
+      "R_0805_2012Metric.step"
+    ],
+    "R9": [
+      "R_0805_2012Metric.step"
+    ],
+    "U1": [
+      "Mini360_MP2307.step",
+      "Mini360_Leads.step"
+    ],
+    "U2": [
+      "ESP32-C6-WROOM-1.step"
+    ],
+    "U3": [
+      "SOT-23-5.step"
+    ],
+    "U4": [
+      "SOT-23-5.step"
+    ]
+  }
+}

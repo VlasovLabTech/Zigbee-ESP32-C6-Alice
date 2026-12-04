@@ -1,0 +1,6 @@
+!checks/*.rpt
+*.kicad_prl
+*.lck
+*-backups/
+_autosave-*
+__pycache__/

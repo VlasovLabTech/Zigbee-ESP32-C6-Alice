@@ -1,0 +1,4 @@
+(fp_lib_table
+  (lib (name "Controller")(type "KiCad")(uri "${KIPRJMOD}/Controller.pretty")(options "")(descr "Project footprints"))
+  (lib (name "Connector_Controller")(type "KiCad")(uri "${KIPRJMOD}/Connector_Controller.pretty")(options "")(descr "Controller terminals and headers"))
+)

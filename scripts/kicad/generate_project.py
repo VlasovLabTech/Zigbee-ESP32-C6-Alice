@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import uuid
 from dataclasses import dataclass, field
@@ -10,7 +11,10 @@ from pathlib import Path
 
 
 PROJECT_NAME = "Zigbee_LED_Controller"
-KICAD_SYMBOL_ROOT = Path(r"C:\Program Files\KiCad\10.0\share\kicad\symbols")
+PROJECT_DIR = Path(__file__).resolve().parents[2] / "hardware" / "zigbee_led_controller"
+KICAD_SYMBOL_ROOT = Path(os.environ.get(
+    "KICAD10_SYMBOL_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\symbols"
+))
 NAMESPACE = uuid.UUID("bb541eb8-9348-4850-926a-9d2358dceaf4")
 
 
@@ -1035,7 +1039,7 @@ GPIO8 имеет единое назначение status LED, но разную
 Назначение J2: 1 GND, 2 3V3, 3 ESP_TX, 4 ESP_RX, 5 BOOT/GPIO9, 6 EN/RESET.
 При подключении USB–UART его RX идёт к J2.3, TX — к J2.4.
 
-Файл `.kicad_sch` является источником истины по соединениям. Генератор оставлен рядом для воспроизводимой регенерации проекта.
+Файл `.kicad_sch` является источником истины по соединениям.
 """,
         encoding="utf-8", newline="\n")
 
@@ -1050,13 +1054,12 @@ def build(output_dir: Path) -> None:
     write_footprints(output_dir)
     write_tables(output_dir)
     write_readme(output_dir / "README_RU.md")
-    (output_dir / "preview").mkdir(exist_ok=True)
     print(output_dir / f"{PROJECT_NAME}.kicad_pro")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate the Zigbee ESP32-C6 LED-controller schematic")
-    parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_DIR)
     parser.add_argument("--dump-pins", action="store_true")
     args = parser.parse_args()
     specs = load_specs()

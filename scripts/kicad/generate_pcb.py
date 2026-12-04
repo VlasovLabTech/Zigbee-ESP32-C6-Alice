@@ -10,7 +10,10 @@ import pcbnew
 
 
 PROJECT_NAME = "Zigbee_LED_Controller"
-KICAD_FOOTPRINT_ROOT = Path(r"C:\Program Files\KiCad\10.0\share\kicad\footprints")
+PROJECT_DIR = Path(__file__).resolve().parents[2] / "hardware" / "zigbee_led_controller"
+KICAD_FOOTPRINT_ROOT = Path(os.environ.get(
+    "KICAD10_FOOTPRINT_DIR", r"C:\Program Files\KiCad\10.0\share\kicad\footprints"
+))
 BOARD_LEFT = 20.0
 BOARD_TOP = 20.0
 BOARD_RIGHT = 78.0
@@ -339,10 +342,12 @@ def build_board(project_dir: Path, xml_path: Path, output_path: Path) -> pcbnew.
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate placement-only Zigbee LED controller PCB")
-    parser.add_argument("--project-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser.add_argument("--project-dir", type=Path, default=PROJECT_DIR)
     args = parser.parse_args()
     project_dir = args.project_dir.resolve()
     xml_path = project_dir / f"{PROJECT_NAME}.xml"
+    if not xml_path.is_file():
+        xml_path = project_dir / "exports" / xml_path.name
     output_path = project_dir / f"{PROJECT_NAME}.kicad_pcb"
     board = build_board(project_dir, xml_path, output_path)
     print(

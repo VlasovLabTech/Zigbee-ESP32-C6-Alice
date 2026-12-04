@@ -185,10 +185,14 @@ def build(source: Path, destination: Path, terminal_centres, inspect=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--inspect", action="store_true")
+    parser.add_argument(
+        "--project-dir",
+        type=Path,
+        default=Path(__file__).resolve().parents[2] / "hardware" / "zigbee_led_controller",
+    )
     args = parser.parse_args()
 
-    project_dir = Path(__file__).resolve().parents[1]
-    models = project_dir / "Zigbee_LED_Controller.3dshapes"
+    models = args.project_dir / "Zigbee_LED_Controller.3dshapes"
     specs = [
         ("Degson_DG350-3.5-02P", [5.25, 8.75]),
         ("Degson_DG350-3.5-03P", [5.25, 8.75, 12.25]),

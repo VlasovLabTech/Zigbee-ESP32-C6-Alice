@@ -2,6 +2,8 @@
 .arduino/
 .tools/
 .venv/
+__pycache__/
+*.pyc
 
 # Builds, exports, downloads, and private work notes
 build/

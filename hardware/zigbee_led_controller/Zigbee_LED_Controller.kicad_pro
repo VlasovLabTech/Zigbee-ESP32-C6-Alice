@@ -545,9 +545,9 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "gerber/",
+      "plot": "exports/",
       "specctra_dsn": "",
-      "step": "Zigbee_LED_Controller.step",
+      "step": "exports/Zigbee_LED_Controller.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""

@@ -3,4 +3,6 @@ __pycache__/
 *.kicad_prl
 datasheets/
 bom/orders/
+exports/orders/
+!exports/*.rpt
 *.bak

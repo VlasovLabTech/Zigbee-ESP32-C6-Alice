@@ -286,6 +286,17 @@ GPIO20…GPIO22 являются только логическими выход�
 
 ## Структура репозитория
 
+### Платы и корпус
+
+| Что открыть | Где посмотреть результаты |
+|---|---|
+| [Исходный проект KiCad](hardware/zigbee_led_controller/Zigbee_LED_Controller.kicad_pro) | [Описание контроллера](hardware/zigbee_led_controller/README_RU.md) и [экспорты](hardware/zigbee_led_controller/exports/) |
+| [Независимая двухслойная плата Rev A](hardware/zigbee_from_schematic/Zigbee_From_Schematic.kicad_pro) | [Описание Rev A](hardware/zigbee_from_schematic/README_RU.md), [3D-вид](hardware/zigbee_from_schematic/preview/View_3D.html) и [карты меди](hardware/zigbee_from_schematic/preview/) |
+| [Корпус для исходной платы](hardware/enclosure/README_RU.md) | [Модель Fusion, STL и STEP](hardware/enclosure/) |
+| [Набор для эксперимента с трассировкой](hardware/Zigbee_LED_Layout_Challenge.zip) | Схема, библиотеки и пустая двухслойная плата в одном ZIP |
+
+### Прошивка, инструменты и документация
+
 ```text
 firmware/
   led_smoke_test/             проверка встроенного RGB-светодиода
@@ -299,9 +310,12 @@ docs/
 scripts/
   setup.ps1                   локальная установка инструментов
   build.ps1                   воспроизводимая сборка целей
+  kicad/                      генераторы и проверки плат
 TASKS.md                       живой план и критерии готовности
 ROADMAP.md                     направления развития
 ```
+
+Генерация платы и расчёт меди описаны в [инструкции к скриптам KiCad](scripts/kicad/README.md).
 
 Локальные настройки, журналы, дампы и рабочие материалы следует хранить в
 `.local/` или `output/`. Эти каталоги исключены через `.gitignore` и не попадут
